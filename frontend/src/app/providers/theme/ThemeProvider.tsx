@@ -1,220 +1,288 @@
+
 import {
-  type ReactNode,
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
 } from 'react';
 
+import type { ReactNode } from 'react';
+
 import { ThemeContext } from './ThemeContext';
+
 import type {
   ResolvedTheme,
   ThemePreference,
 } from './theme.types';
 
 /**
- * Clave utilizada para guardar la preferencia de tema en localStorage.
+ * ============================================================
+ * CONFIGURACIÓN DEL SISTEMA DE TEMAS
+ * ============================================================
  *
- * Utilizar una constante evita repetir una cadena "mágica" en diferentes
- * partes del archivo y facilita cambiarla en el futuro.
+ * Preferencias disponibles:
+ *
+ * light  -> Siempre claro.
+ * dark   -> Siempre oscuro.
+ * system -> Sigue la configuración del sistema operativo.
+ *
+ * La selección se guarda en localStorage para conservarla
+ * cuando se cierra y vuelve a abrir el navegador.
  */
+
+/** Nombre utilizado para guardar la preferencia. */
 const THEME_STORAGE_KEY = 'saas-micropymes-theme';
 
-/**
- * Media query estándar del navegador que permite conocer si el sistema
- * operativo del usuario está configurado en modo oscuro.
- */
-const SYSTEM_DARK_MODE_QUERY = '(prefers-color-scheme: dark)';
+/** Media query que indica si el sistema utiliza modo oscuro. */
+const SYSTEM_DARK_MODE_QUERY =
+  '(prefers-color-scheme: dark)';
 
 /**
- * Comprueba si un valor recuperado de localStorage corresponde a una
- * preferencia de tema válida.
+ * Comprueba si una cadena corresponde a una preferencia válida.
  *
- * localStorage siempre devuelve string | null. No debemos asumir que el
- * valor almacenado es correcto porque:
- *
- * - el usuario podría modificarlo manualmente;
- * - una versión anterior de la aplicación podría haber usado otros valores;
- * - podría existir información corrupta.
+ * Aunque la aplicación controla qué valores guarda, localStorage
+ * podría contener información antigua o modificada manualmente.
  */
-function isThemePreference(value: string | null): value is ThemePreference {
-  return value === 'light' || value === 'dark' || value === 'system';
+function isThemePreference(
+  value: string | null,
+): value is ThemePreference {
+  return (
+    value === 'light' ||
+    value === 'dark' ||
+    value === 'system'
+  );
 }
 
 /**
- * Recupera la preferencia guardada anteriormente por el usuario.
+ * Recupera la preferencia inicial del usuario.
  *
- * Si todavía no existe ninguna preferencia válida, utilizamos "system".
- * De esta forma una cuenta nueva respeta automáticamente la configuración
- * visual de su sistema operativo.
+ * Si todavía no existe ninguna preferencia válida,
+ * utilizamos "system" como valor predeterminado.
+ *
+ * La función se proporciona a useState para ejecutarse
+ * únicamente durante la inicialización del estado.
  */
 function getInitialThemePreference(): ThemePreference {
-  const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+  const storedTheme = window.localStorage.getItem(
+    THEME_STORAGE_KEY,
+  );
 
-  if (isThemePreference(storedTheme)) {
-    return storedTheme;
-  }
-
-  return 'system';
+  return isThemePreference(storedTheme)
+    ? storedTheme
+    : 'system';
 }
 
 /**
- * Obtiene el tema que actualmente utiliza el sistema operativo.
+ * ============================================================
+ * DETECCIÓN DEL TEMA DEL SISTEMA OPERATIVO
+ * ============================================================
  *
- * window.matchMedia permite consultar media queries desde JavaScript.
+ * matchMedia permite consultar preferencias del navegador,
+ * como el modo claro u oscuro de Windows.
  *
- * Si la media query `(prefers-color-scheme: dark)` coincide, significa
- * que el sistema está en modo oscuro. En caso contrario usamos claro.
+ * Utilizaremos useSyncExternalStore porque esta información:
+ *
+ * - existe fuera del estado de React;
+ * - puede cambiar mientras la aplicación está abierta;
+ * - permite suscribirse a eventos de cambio.
  */
-function getSystemTheme(): ResolvedTheme {
-  return window.matchMedia(SYSTEM_DARK_MODE_QUERY).matches
-    ? 'dark'
-    : 'light';
+
+/**
+ * Lee la configuración actual del sistema.
+ *
+ * Devuelve:
+ * true  -> Sistema oscuro.
+ * false -> Sistema claro.
+ *
+ * Al devolver un booleano, React puede comparar fácilmente
+ * los valores anteriores y nuevos.
+ */
+function getSystemIsDark(): boolean {
+  return window.matchMedia(
+    SYSTEM_DARK_MODE_QUERY,
+  ).matches;
 }
 
 /**
- * Convierte una preferencia de usuario en el tema visual real.
+ * Suscribe React a los cambios de apariencia del sistema.
  *
- * Ejemplos:
+ * callback es una función proporcionada por React.
+ * Debemos ejecutarla cuando cambie la media query.
  *
- * preference = "light"
- * → "light"
+ * Devuelve una función de limpieza para eliminar el listener
+ * cuando React deje de necesitar la suscripción.
  *
- * preference = "dark"
- * → "dark"
- *
- * preference = "system"
- * → depende de Windows/macOS/navegador.
+ * Esta función se declara FUERA del componente para mantener
+ * una referencia estable entre renderizados.
  */
-function resolveTheme(preference: ThemePreference): ResolvedTheme {
+function subscribeToSystemTheme(
+  callback: () => void,
+): () => void {
+  const mediaQuery = window.matchMedia(
+    SYSTEM_DARK_MODE_QUERY,
+  );
+
+  mediaQuery.addEventListener('change', callback);
+
+  return () => {
+    mediaQuery.removeEventListener('change', callback);
+  };
+}
+
+/**
+ * Valor de referencia para entornos con renderizado en servidor.
+ *
+ * Nuestro proyecto utiliza Vite como SPA de navegador,
+ * pero dejamos esta función para definir explícitamente
+ * un comportamiento inicial seguro fuera del navegador.
+ */
+function getServerSystemIsDark(): boolean {
+  return false;
+}
+
+/**
+ * ============================================================
+ * RESOLUCIÓN DEL TEMA
+ * ============================================================
+ *
+ * Diferenciamos:
+ *
+ * theme         -> Preferencia elegida por el usuario.
+ * resolvedTheme -> Tema visual aplicado realmente.
+ *
+ * Ejemplo:
+ *
+ * theme = "system"
+ * sistema operativo = oscuro
+ * resolvedTheme = "dark"
+ */
+
+/**
+ * Calcula el tema visual real.
+ *
+ * IMPORTANTE:
+ * Esta función no modifica estados ni elementos HTML.
+ * Solamente calcula un resultado a partir de sus argumentos.
+ */
+function resolveTheme(
+  preference: ThemePreference,
+  systemIsDark: boolean,
+): ResolvedTheme {
   if (preference === 'system') {
-    return getSystemTheme();
+    return systemIsDark ? 'dark' : 'light';
   }
 
   return preference;
 }
 
+/** Propiedades que recibe nuestro proveedor. */
 interface ThemeProviderProps {
-  /**
-   * Componentes de React que estarán dentro del proveedor.
-   *
-   * En nuestro caso será prácticamente toda la aplicación.
-   */
   children: ReactNode;
 }
 
 /**
- * Proveedor global responsable de gestionar la apariencia de la aplicación.
+ * ============================================================
+ * THEME PROVIDER
+ * ============================================================
  *
- * Sus responsabilidades son:
+ * Proveedor global de apariencia.
  *
- * 1. Recuperar la preferencia guardada del usuario.
- * 2. Resolver qué tema debe mostrarse realmente.
- * 3. Aplicar `data-theme` al elemento <html>.
- * 4. Guardar cualquier cambio en localStorage.
- * 5. Escuchar cambios del sistema operativo cuando se utiliza "system".
+ * Responsabilidades:
  *
- * Ningún componente de negocio debería implementar esta lógica de nuevo.
- * Los componentes simplemente consumirán el contexto mediante useTheme().
+ * 1. Recordar la preferencia del usuario.
+ * 2. Detectar cambios de apariencia del sistema.
+ * 3. Calcular qué tema debe mostrarse.
+ * 4. Aplicar data-theme al elemento <html>.
+ * 5. Guardar la preferencia en localStorage.
+ * 6. Compartir theme, resolvedTheme y setTheme.
+ *
+ * No necesitamos dos estados independientes.
+ *
+ * theme es el único estado propio del proveedor.
+ * resolvedTheme se calcula a partir de theme y systemIsDark.
+ *
+ * Así evitamos estados duplicados y renderizados innecesarios.
  */
-export function ThemeProvider({ children }: ThemeProviderProps) {
+export function ThemeProvider({
+  children,
+}: ThemeProviderProps) {
   /**
    * Preferencia seleccionada por el usuario.
    *
-   * useState acepta una función para calcular el estado inicial.
-   * De esta forma consultamos localStorage solamente durante la
-   * inicialización del componente.
+   * El estado se inicializa leyendo localStorage.
    */
   const [theme, setTheme] = useState<ThemePreference>(
     getInitialThemePreference,
   );
 
   /**
-   * Tema visual que finalmente se está aplicando.
+   * Observamos si el sistema operativo está en modo oscuro.
    *
-   * Se guarda por separado porque "system" necesita convertirse realmente
-   * en "light" o "dark".
+   * useSyncExternalStore realiza tres operaciones:
+   *
+   * - Consulta el valor actual mediante getSystemIsDark.
+   * - Se suscribe a cambios mediante subscribeToSystemTheme.
+   * - Notifica a React cuando la preferencia cambia.
+   *
+   * No necesitamos actualizar un useState manualmente
+   * dentro de un useEffect.
    */
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
-    resolveTheme(getInitialThemePreference()),
+  const systemIsDark = useSyncExternalStore(
+    subscribeToSystemTheme,
+    getSystemIsDark,
+    getServerSystemIsDark,
   );
 
   /**
-   * Este efecto se ejecuta cada vez que cambia la preferencia del usuario.
+   * Calculamos directamente el tema que debe mostrarse.
    *
-   * Aquí hacemos tres cosas:
+   * No es un estado adicional porque ya disponemos
+   * de toda la información necesaria para obtenerlo.
    *
-   * 1. Calculamos qué tema debe mostrarse.
-   * 2. Aplicamos ese tema al atributo data-theme del elemento <html>.
-   * 3. Guardamos la preferencia original en localStorage.
+   * Esta es la modificación principal que resuelve
+   * el error react-hooks/set-state-in-effect.
+   */
+  const resolvedTheme = resolveTheme(
+    theme,
+    systemIsDark,
+  );
+
+  /**
+   * Sincroniza el tema calculado con el documento HTML.
+   *
+   * El efecto solamente modifica un sistema externo:
+   * el DOM del navegador.
+   *
+   * No ejecuta setState, por lo que no provoca
+   * una actualización adicional del estado de React.
    */
   useEffect(() => {
-    const nextResolvedTheme = resolveTheme(theme);
+    document.documentElement.dataset.theme = resolvedTheme;
+  }, [resolvedTheme]);
 
-    setResolvedTheme(nextResolvedTheme);
-
-    document.documentElement.dataset.theme = nextResolvedTheme;
-
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  /**
+   * Guarda la preferencia elegida por el usuario.
+   *
+   * Almacenamos "system", "light" o "dark".
+   *
+   * No guardamos resolvedTheme porque, cuando se selecciona
+   * "system", queremos que la aplicación pueda adaptarse
+   * automáticamente a cambios futuros del sistema operativo.
+   */
+  useEffect(() => {
+    window.localStorage.setItem(
+      THEME_STORAGE_KEY,
+      theme,
+    );
   }, [theme]);
 
   /**
-   * Cuando el usuario ha seleccionado "system", debemos escuchar si el
-   * sistema operativo cambia entre claro y oscuro mientras la aplicación
-   * permanece abierta.
+   * Compartimos la información del tema mediante React Context.
    *
-   * Ejemplo:
+   * useMemo evita crear innecesariamente un nuevo objeto
+   * cuando las dependencias no han cambiado.
    *
-   * 18:00 → Windows está en claro.
-   * 20:00 → Windows cambia automáticamente a oscuro.
-   *
-   * Si la preferencia es "system", nuestro SaaS también debe cambiar.
-   *
-   * Cuando el usuario selecciona explícitamente "light" o "dark" no
-   * necesitamos escuchar estos cambios.
-   */
-  useEffect(() => {
-    if (theme !== 'system') {
-      return;
-    }
-
-    const mediaQuery = window.matchMedia(SYSTEM_DARK_MODE_QUERY);
-
-    /**
-     * Función ejecutada cada vez que cambia la configuración visual
-     * del sistema operativo.
-     */
-    const handleSystemThemeChange = (event: MediaQueryListEvent) => {
-      const nextResolvedTheme: ResolvedTheme = event.matches
-        ? 'dark'
-        : 'light';
-
-      setResolvedTheme(nextResolvedTheme);
-
-      document.documentElement.dataset.theme = nextResolvedTheme;
-    };
-
-    mediaQuery.addEventListener('change', handleSystemThemeChange);
-
-    /**
-     * Cleanup del efecto.
-     *
-     * React ejecuta esta función cuando:
-     * - el componente se desmonta;
-     * - o `theme` cambia y el efecto necesita configurarse nuevamente.
-     *
-     * Es importante eliminar listeners que ya no necesitamos para evitar
-     * fugas de memoria y ejecuciones duplicadas.
-     */
-    return () => {
-      mediaQuery.removeEventListener('change', handleSystemThemeChange);
-    };
-  }, [theme]);
-
-  /**
-   * useMemo evita crear un nuevo objeto de contexto innecesariamente
-   * en cada renderizado.
-   *
-   * Solo se recalculará cuando cambie theme o resolvedTheme.
+   * setTheme es la función estable proporcionada por useState.
    */
   const contextValue = useMemo(
     () => ({

@@ -1,0 +1,331 @@
+/**
+ * ============================================================
+ * CUSTOMERS
+ * ============================================================
+ *
+ * Estilos propios de la feature de Clientes.
+ */
+
+/**
+ * Barra situada encima de la tabla.
+ *
+ * Contiene búsqueda y filtros.
+ */
+.customers-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: var(--space-4);
+
+  margin-bottom: var(--space-5);
+}
+
+/**
+ * Buscador.
+ */
+.customers-search {
+  position: relative;
+
+  width: 100%;
+  max-width: 420px;
+}
+
+.customers-search__icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+
+  color: var(--color-text-muted);
+
+  pointer-events: none;
+
+  transform: translateY(-50%);
+}
+
+.customers-search__input {
+  width: 100%;
+  min-height: var(--control-height);
+
+  padding:
+    0
+    var(--space-4)
+    0
+    calc(var(--space-8) + var(--space-1));
+
+  color: var(--color-text);
+  background: var(--color-surface);
+
+  font-size: var(--font-size-sm);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+
+  outline: 0;
+
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.customers-search__input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.customers-search__input:focus {
+  border-color: var(--color-primary);
+
+  box-shadow:
+    0 0 0 2px
+    var(--color-primary-soft);
+}
+
+/**
+ * Selector Activos / Archivados / Todos.
+ */
+.customers-filter-select {
+  min-height: var(--control-height);
+
+  padding:
+    0
+    var(--space-8)
+    0
+    var(--space-3);
+
+  color: var(--color-text);
+  background: var(--color-surface);
+
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+
+  outline: 0;
+
+  cursor: pointer;
+}
+
+.customers-filter-select:focus {
+  border-color: var(--color-primary);
+
+  box-shadow:
+    0 0 0 2px
+    var(--color-primary-soft);
+}
+
+/**
+ * ============================================================
+ * TABLA
+ * ============================================================
+ */
+
+.customers-table-wrapper {
+  overflow-x: auto;
+
+  background: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  box-shadow: var(--shadow-sm);
+}
+
+.customers-table {
+  width: 100%;
+
+  border-collapse: collapse;
+}
+
+.customers-table th {
+  padding:
+    var(--space-3)
+    var(--space-4);
+
+  color: var(--color-text-secondary);
+  background: var(--color-surface-secondary);
+
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+
+  border-bottom: 1px solid var(--color-border);
+}
+
+.customers-table td {
+  height: 60px;
+
+  padding:
+    var(--space-3)
+    var(--space-4);
+
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-sm);
+
+  border-bottom: 1px solid var(--color-border);
+}
+
+.customers-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.customers-table tbody tr {
+  transition:
+    background-color var(--transition-fast);
+}
+
+.customers-table tbody tr:hover {
+  background: var(--color-surface-hover);
+}
+
+/**
+ * Nombre principal del cliente.
+ */
+.customers-table__customer-link {
+  color: var(--color-text);
+
+  font-weight: var(--font-weight-semibold);
+}
+
+.customers-table__customer-link:hover {
+  color: var(--color-primary);
+}
+
+.customers-table__customer {
+  display: flex;
+  align-items: center;
+
+  gap: var(--space-2);
+}
+
+/**
+ * Indicador discreto utilizado cuando el cliente está archivado.
+ */
+.customers-table__archived {
+  display: inline-flex;
+  align-items: center;
+
+  gap: var(--space-1);
+
+  padding:
+    2px
+    var(--space-2);
+
+  color: var(--color-text-secondary);
+  background: var(--color-surface-secondary);
+
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+
+  border-radius: var(--radius-full);
+}
+
+/**
+ * Flecha situada al final de cada fila.
+ */
+.customers-table__open {
+  display: grid;
+  place-items: center;
+
+  width: 32px;
+  height: 32px;
+
+  margin-left: auto;
+
+  color: var(--color-text-muted);
+
+  border-radius: var(--radius-sm);
+
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.customers-table__open:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+/**
+ * ============================================================
+ * EMPTY STATE TEMPORAL
+ * ============================================================
+ */
+
+.customers-empty {
+  padding: var(--space-12);
+
+  background: var(--color-surface);
+
+  text-align: center;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.customers-empty__title {
+  margin: 0;
+
+  color: var(--color-text);
+
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.customers-empty__description {
+  margin:
+    var(--space-2)
+    0
+    0;
+
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-sm);
+}
+
+/**
+ * ============================================================
+ * RESPONSIVE
+ * ============================================================
+ */
+
+@media (max-width: 767px) {
+  .customers-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .customers-search {
+    max-width: none;
+  }
+
+  .customers-filter-select {
+    width: 100%;
+  }
+}
+
+
+/**
+ * ============================================================
+ * CONFIRMACIÓN DE CREACIÓN
+ * ============================================================
+ *
+ * Mensaje que aparece cuando se crea un cliente correctamente.
+ *
+ * Mientras estamos en la Fase 5 también informa de que los
+ * datos todavía no se guardan en el servidor.
+ */
+.customers-feedback {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+
+  color: var(--color-success);
+  background: var(--color-success-soft);
+
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}

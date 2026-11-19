@@ -1,23 +1,42 @@
+
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { ThemeProvider } from './app/providers/theme/ThemeProvider';
+import { CustomersProvider } from './features/customers/state/CustomersProvider';
+
 import App from './App';
+
 import './index.css';
 
 /**
- * Punto de entrada de la aplicación React.
+ * ============================================================
+ * PUNTO DE ENTRADA DE REACT
+ * ============================================================
  *
- * ThemeProvider envuelve a <App /> para que cualquier componente de la
- * aplicación pueda consultar o modificar el tema mediante useTheme().
+ * Aquí configuramos los proveedores globales.
  *
- * StrictMode se mantiene porque ayuda a detectar determinados problemas
- * durante el desarrollo. No modifica el comportamiento de producción.
+ * ThemeProvider:
+ * - Gestiona modo claro, oscuro y sistema.
+ *
+ * CustomersProvider:
+ * - Comparte temporalmente los clientes entre pantallas.
+ *
+ * App:
+ * - Contiene React Router y el resto de la aplicación.
+ *
+ * El orden es importante: los componentes que necesiten
+ * utilizar un contexto deben estar DENTRO de su proveedor.
+ *
+ * En la Fase 6 revisaremos CustomersProvider para integrar
+ * correctamente sesión, organizaciones y datos del servidor.
  */
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>
-      <App />
+      <CustomersProvider>
+        <App />
+      </CustomersProvider>
     </ThemeProvider>
-  </StrictMode>,
+  </StrictMode>
 );

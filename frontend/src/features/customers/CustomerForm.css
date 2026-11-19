@@ -1,0 +1,124 @@
+
+/**
+ * ============================================================
+ * CUSTOMER FORM
+ * ============================================================
+ *
+ * Estilos específicos del formulario de clientes.
+ *
+ * Drawer controla el panel exterior.
+ * Este archivo controla únicamente los campos y botones interiores.
+ */
+
+.customer-form {
+  display: flex;
+  flex-direction: column;
+
+  min-height: 100%;
+}
+
+/* Espacio destinado a los campos del formulario. */
+.customer-form__fields {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--space-5);
+  padding: var(--space-6);
+}
+
+/* Cada campo mantiene su etiqueta, input y posible error agrupados. */
+.customer-form__field {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--space-2);
+}
+
+.customer-form__field label {
+  color: var(--color-text);
+
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Estilo común para inputs y áreas de texto. */
+.customer-form__field input,
+.customer-form__field textarea {
+  width: 100%;
+  min-height: var(--control-height);
+
+  padding: var(--space-3);
+
+  color: var(--color-text);
+  background: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+
+  outline: none;
+
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.customer-form__field textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+
+/* Color secundario para los placeholders. */
+.customer-form__field input::placeholder,
+.customer-form__field textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Indicador de foco visible al interactuar con un campo. */
+.customer-form__field input:focus,
+.customer-form__field textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-soft);
+}
+
+/* Campos que no superaron la validación. */
+.customer-form__field [aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+/* Mensaje de error situado debajo del campo. */
+.customer-form__error {
+  color: var(--color-danger);
+
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+/**
+ * Footer con acciones.
+ *
+ * margin-top: auto permite que se mantenga al final
+ * cuando el formulario tiene poco contenido.
+ */
+.customer-form__footer {
+  display: flex;
+  justify-content: flex-end;
+
+  gap: var(--space-3);
+
+  margin-top: auto;
+  padding: var(--space-5) var(--space-6);
+
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Aprovechamos mejor el espacio en teléfonos. */
+@media (max-width: 639px) {
+  .customer-form__fields {
+    padding: var(--space-4);
+  }
+
+  .customer-form__footer {
+    padding: var(--space-4);
+  }
+}

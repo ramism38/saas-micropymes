@@ -1,0 +1,79 @@
+
+/**
+ * ============================================================
+ * CONFIRM DIALOG
+ * ============================================================
+ *
+ * Modal reutilizable para acciones que requieren confirmación.
+ *
+ * Mantiene la misma identidad visual que nuestros drawers,
+ * cards y formularios, y utiliza los tokens de tema.
+ */
+
+/* Ventana centrada en la pantalla. */
+.confirm-dialog {
+  width: min(440px, calc(100% - 32px));
+  max-width: 440px;
+  max-height: calc(100dvh - 32px);
+
+  margin: auto;
+  padding: 0;
+
+  color: var(--color-text);
+  background: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  box-shadow: var(--shadow-md);
+}
+
+/* Fondo de la ventana modal. */
+.confirm-dialog::backdrop {
+  background: var(--color-overlay);
+}
+
+/* Espaciado interior del diálogo. */
+.confirm-dialog__content {
+  padding: var(--space-6);
+}
+
+.confirm-dialog__title {
+  margin: 0;
+
+  color: var(--color-text);
+
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Explicación de las consecuencias de la acción. */
+.confirm-dialog__description {
+  margin: var(--space-3) 0 var(--space-6);
+
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+
+  white-space: pre-line;
+}
+
+/* Acciones alineadas a la derecha. */
+.confirm-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+
+  gap: var(--space-3);
+}
+
+/* En móvil permitimos que el diálogo utilice su ancho disponible. */
+@media (max-width: 639px) {
+  .confirm-dialog__content {
+    padding: var(--space-4);
+  }
+
+  .confirm-dialog__actions {
+    flex-wrap: wrap;
+  }
+}
