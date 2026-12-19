@@ -71,3 +71,16 @@ test('un presupuesto enviado caduca y deja una actividad', async ({ page }) => {
   await expect(page.getByText('Presupuesto caducado', { exact: true })).toBeVisible();
   await expect(button(page, 'Aceptar presupuesto')).toHaveCount(0);
 });
+
+test('la navegación móvil se cierra con Escape y al cambiar de página', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  const menu = button(page, 'Abrir navegación');
+  await menu.click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await menu.click();
+  await page.getByRole('link', { name: 'Seguimientos', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Seguimientos' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

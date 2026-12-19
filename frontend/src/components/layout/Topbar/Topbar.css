@@ -32,7 +32,7 @@
  * responsive, como el botón que abrirá la navegación móvil.
  */
 .topbar__start {
-  min-width: 1px;
+  visibility: hidden;
 }
 
 /**
@@ -165,6 +165,7 @@
  */
 
 @media (max-width: 1023px) {
+  .topbar__start { visibility: visible; }
   .topbar {
     padding-inline: var(--space-6);
   }
@@ -187,6 +188,9 @@
    * dispositivos estrechos.
    */
   .topbar__organization-select {
-    max-width: 150px;
+    max-width: 130px;
   }
+}
+@media (max-width: 420px) {
+  .topbar__profile { display: none; }
 }

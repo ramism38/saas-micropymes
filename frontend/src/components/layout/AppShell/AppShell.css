@@ -81,10 +81,7 @@
  * RESPONSIVE
  * ============================================================
  *
- * La Sidebar móvil definitiva llegará posteriormente.
- *
- * Hasta entonces ocultamos la Sidebar por debajo de 1024 px y permitimos
- * que el workspace utilice todo el ancho disponible.
+ * En pantallas pequeñas la navegación se abre desde Topbar.
  */
 @media (max-width: 1023px) {
   .app-shell__sidebar {

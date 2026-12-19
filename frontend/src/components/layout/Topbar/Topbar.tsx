@@ -1,5 +1,10 @@
+import { useState } from 'react';
+import { Sidebar } from '../Sidebar/Sidebar';
+import { Drawer } from '../../ui/Drawer/Drawer';
+import { Button } from '../../ui/Button/Button';
 import {
   Building2,
+  Menu,
   UserRound,
 } from 'lucide-react';
 
@@ -23,18 +28,18 @@ import './Topbar.css';
  * datos temporales por datos reales durante la integración.
  */
 export function Topbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className="topbar">
-      {/*
-       * La zona izquierda queda disponible.
-       *
-       * Más adelante podremos utilizarla para el botón que abre la
-       * Sidebar en móvil.
-       */}
-      <div
-        className="topbar__start"
-        aria-hidden="true"
-      />
+      <div className="topbar__start">
+        <Button variant="ghost" aria-label="Abrir navegación" aria-haspopup="dialog"
+          onClick={() => setMenuOpen(true)}>
+          <Menu size={20} aria-hidden="true" />
+        </Button>
+        {menuOpen && <Drawer title="Navegación" onClose={() => setMenuOpen(false)}>
+          <Sidebar onNavigate={() => setMenuOpen(false)} />
+        </Drawer>}
+      </div>
 
       <div className="topbar__actions">
         {/*
