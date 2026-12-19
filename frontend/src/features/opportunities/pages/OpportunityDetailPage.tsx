@@ -1,3 +1,5 @@
+import { QuotePanel } from '../../quotes/QuotePanel';
+import { ActivityPanel } from '../../activities/ActivityPanel';
 import { Agenda } from '../../follow-ups/components/Agenda';
 
 import { useState } from 'react';
@@ -97,6 +99,7 @@ export function OpportunityDetailPage() {
   /** Estado compartido de oportunidades. */
   const {
     opportunities,
+    quotes,
     updateOpportunity,
     changeOpportunityStatus,
   } = useOpportunities();
@@ -339,6 +342,8 @@ export function OpportunityDetailPage() {
    * Las fichas de clientes archivados siguen siendo
    * consultables, pero no editables por ahora.
    */
+  const hasAcceptedQuote = quotes.some(q =>
+    q.opportunityId === opportunity.id && q.status === 'ACCEPTED');
   const isReadOnly =
     !customer ||
     customer.archived;
@@ -537,7 +542,7 @@ export function OpportunityDetailPage() {
             <select
               id="opportunity-status-select"
               value={opportunity.status}
-              disabled={isReadOnly}
+              disabled={isReadOnly || hasAcceptedQuote}
               onChange={(event) =>
                 requestStatusChange(event.target.value)
               }
@@ -605,6 +610,9 @@ export function OpportunityDetailPage() {
         </p>
       </div>
 
+      {hasAcceptedQuote && <p>Un presupuesto aceptado impide reabrir esta oportunidad.</p>}
+      <QuotePanel key={'quotes-' + opportunity.id} opportunity={opportunity} />
+      <ActivityPanel key={'history-' + opportunity.id} opportunity={opportunity} />
       <Agenda key={opportunity.id} opportunityId={opportunity.id} />
 
       {/*
