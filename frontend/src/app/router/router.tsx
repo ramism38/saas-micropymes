@@ -3,7 +3,8 @@ import {
   Navigate,
 } from 'react-router-dom';
 
-import { AppShell } from '../../components/layout/AppShell/AppShell';
+import { Workspace } from '../../features/auth/Workspace';
+import { loadSession } from '../../features/auth/session';
 
 import { LoginPage } from '../../features/auth/pages/LoginPage';
 import { RegisterPage } from '../../features/auth/pages/RegisterPage';
@@ -22,40 +23,7 @@ import { OrganizationPage } from '../../features/organization/pages/Organization
 
 import { NotFoundPage } from './NotFoundPage';
 
-/**
- * Router principal del frontend.
- *
- * Las rutas están divididas conceptualmente en dos grupos:
- *
- * 1. Rutas públicas.
- *    No utilizan AppShell.
- *
- *    Ejemplos:
- *    - /login
- *    - /register
- *
- * 2. Rutas de aplicación.
- *    Comparten AppShell y, por tanto, Sidebar + Topbar.
- *
- *    Ejemplos:
- *    - /dashboard
- *    - /customers
- *    - /opportunities
- *
- * Más adelante este segundo grupo será también protegido mediante
- * autenticación real.
- */
 export const router = createBrowserRouter([
-  /**
-   * Ruta raíz.
-   *
-   * Temporalmente enviamos directamente al Dashboard.
-   *
-   * Cuando integremos autenticación:
-   *
-   * sesión existente    -> /dashboard
-   * sin sesión          -> /login
-   */
   {
     path: '/',
     element: (
@@ -96,7 +64,15 @@ export const router = createBrowserRouter([
    * correspondiente dentro de su <Outlet />.
    */
   {
-    element: <AppShell />,
+    loader: loadSession,
+    shouldRevalidate: () => true,
+    element: <Workspace />,
+    hydrateFallbackElement: <p role="status">Comprobando sesión…</p>,
+    errorElement: <main className="auth-page">
+      <p role="alert">No se pudo cargar la sesión.</p>
+      <a href="/dashboard">Reintentar</a>
+      <a href="/login">Iniciar sesión</a>
+    </main>,
 
     children: [
       /**

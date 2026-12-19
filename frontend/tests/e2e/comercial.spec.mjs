@@ -10,6 +10,11 @@ async function schedule(page) {
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date('2026-07-01T10:00:00Z') });
+  // La demo comercial no necesita crear usuarios ni escribir en la base de datos.
+  await page.route('**/api/v1/auth/me', route => route.fulfill({ json: {
+    id: 'demo', email: 'demo@example.test', firstName: 'Demo', lastName: 'Local',
+    organizations: [{ organizationId: 'company', organizationName: 'Demo', role: 'OWNER' }],
+  } }));
   await page.goto('/opportunities/opportunity-3');
 });
 
