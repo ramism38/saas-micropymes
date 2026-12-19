@@ -1,3 +1,6 @@
+import { QuotePanel } from '../../quotes/QuotePanel';
+import { ActivityPanel } from '../../activities/ActivityPanel';
+import { Agenda } from '../../follow-ups/components/Agenda';
 
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -96,6 +99,7 @@ export function OpportunityDetailPage() {
   /** Estado compartido de oportunidades. */
   const {
     opportunities,
+    quotes,
     updateOpportunity,
     changeOpportunityStatus,
   } = useOpportunities();
@@ -338,6 +342,8 @@ export function OpportunityDetailPage() {
    * Las fichas de clientes archivados siguen siendo
    * consultables, pero no editables por ahora.
    */
+  const hasAcceptedQuote = quotes.some(q =>
+    q.opportunityId === opportunity.id && q.status === 'ACCEPTED');
   const isReadOnly =
     !customer ||
     customer.archived;
@@ -394,7 +400,7 @@ export function OpportunityDetailPage() {
         actions={
           <Button
             variant="secondary"
-            disabled={isReadOnly}
+            disabled={isReadOnly || !isOpportunityOpen(opportunity.status)}
             onClick={() => {
               setError(null);
               setFeedback(null);
@@ -536,7 +542,7 @@ export function OpportunityDetailPage() {
             <select
               id="opportunity-status-select"
               value={opportunity.status}
-              disabled={isReadOnly}
+              disabled={isReadOnly || hasAcceptedQuote}
               onChange={(event) =>
                 requestStatusChange(event.target.value)
               }
@@ -544,6 +550,7 @@ export function OpportunityDetailPage() {
               {OPPORTUNITY_STATUS_OPTIONS.map((status) => (
                 <option
                   key={status}
+                  disabled={!isOpportunityOpen(opportunity.status) && !isOpportunityOpen(status) && status !== opportunity.status}
                   value={status}
                 >
                   {OPPORTUNITY_STATUS_LABELS[status]}
@@ -603,6 +610,11 @@ export function OpportunityDetailPage() {
         </p>
       </div>
 
+      {hasAcceptedQuote && <p>Un presupuesto aceptado impide reabrir esta oportunidad.</p>}
+      <QuotePanel key={'quotes-' + opportunity.id} opportunity={opportunity} />
+      <ActivityPanel key={'history-' + opportunity.id} opportunity={opportunity} />
+      <Agenda key={opportunity.id} opportunityId={opportunity.id} />
+
       {/*
        * ========================================================
        * FORMULARIO DE EDICIÓN
@@ -640,7 +652,7 @@ export function OpportunityDetailPage() {
             `"${OPPORTUNITY_STATUS_LABELS[pendingStatus]}"?\n\n` +
             (
               isOpportunityOpen(opportunity.status)
-                ? 'La oportunidad dejará de contar como abierta.'
+                ? 'Se cancelarán los seguimientos pendientes de esta oportunidad.'
                 : 'La oportunidad ya estaba cerrada, ' +
                   'por lo que el contador no cambiará.'
             ) +

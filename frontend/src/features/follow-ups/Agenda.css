@@ -1,0 +1,61 @@
+.agenda, .agenda-form, .agenda-info, .agenda-form label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.agenda-row, .agenda-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.agenda-actions {
+  justify-content: flex-start;
+  gap: var(--space-2);
+}
+
+.agenda-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.agenda-info, .agenda-form label {
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.agenda-info p {
+  white-space: pre-wrap;
+}
+
+.agenda small, .agenda-info span {
+  color: var(--color-text-secondary);
+}
+
+.agenda-info .agenda-overdue, .agenda-form [role="alert"] {
+  color: var(--color-danger);
+  font-weight: var(--font-weight-semibold);
+}
+
+.agenda-info a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.agenda select, .agenda-form :is(input, textarea, select) {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  min-height: var(--control-height);
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}

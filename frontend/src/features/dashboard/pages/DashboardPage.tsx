@@ -1,3 +1,8 @@
+import { useCustomers } from '../../customers/state/useCustomers';
+import { useOpportunities } from '../../opportunities/state/useOpportunities';
+import { isOpportunityOpen } from '../../opportunities/constants/opportunity.constants';
+import { useAgenda } from '../../follow-ups/useAgenda';
+import { contactTypes } from '../../follow-ups/agenda';
 import {
   AlertTriangle,
   BriefcaseBusiness,
@@ -20,115 +25,54 @@ import {
 
 import '../Dashboard.css';
 
-/**
- * ============================================================
- * DATOS TEMPORALES
- * ============================================================
- *
- * Toda esta información existe únicamente para poder construir y probar
- * la interfaz antes de conectar el backend.
- *
- * Durante la Fase 6 estos objetos desaparecerán y los datos procederán
- * de nuestros endpoints reales.
- */
+const time = new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit' });
 
-const dashboardSummary = {
-  openOpportunities: 4,
-  pendingFollowUps: 7,
-  overdueFollowUps: 2,
-  todayFollowUps: 3,
-};
-
-/**
- * Oportunidades prioritarias de ejemplo.
- *
- * Los IDs son temporales.
- *
- * Si pulsamos una fila navegaremos a:
- *
- * /opportunities/opportunity-1
- *
- * y nuestra ruta dinámica seguirá funcionando aunque todavía no exista
- * esa oportunidad realmente en PostgreSQL.
- */
-const priorityOpportunities: DashboardPriorityOpportunity[] = [
-  {
-    id: 'opportunity-1',
-    title: 'Renovación anual',
-    customerName: 'ACME SL',
-    priorityLevel: 'URGENT',
-    priorityScore: 82,
-  },
-  {
-    id: 'opportunity-2',
-    title: 'Nuevo sistema de gestión',
-    customerName: 'TechNova',
-    priorityLevel: 'HIGH',
-    priorityScore: 63,
-  },
-  {
-    id: 'opportunity-3',
-    title: 'Proyecto web corporativo',
-    customerName: 'Demo SL',
-    priorityLevel: 'MEDIUM',
-    priorityScore: 41,
-  },
-];
-
-/**
- * Seguimientos programados para hoy.
- *
- * `scheduledTime` es temporalmente una cadena preparada para mostrar.
- *
- * Cuando conectemos el backend trabajaremos con fechas reales y
- * realizaremos el formateo en frontend.
- */
-const todayFollowUps: DashboardTodayFollowUp[] = [
-  {
-    id: 'follow-up-1',
-    opportunityId: 'opportunity-1',
-    title: 'Llamar a Juan Pérez',
-    opportunityTitle: 'Renovación anual',
-    customerName: 'ACME SL',
-    scheduledTime: '10:30',
-    type: 'CALL',
-  },
-  {
-    id: 'follow-up-2',
-    opportunityId: 'opportunity-3',
-    title: 'Enviar propuesta revisada',
-    opportunityTitle: 'Proyecto web corporativo',
-    customerName: 'Demo SL',
-    scheduledTime: '12:00',
-    type: 'EMAIL',
-  },
-  {
-    id: 'follow-up-3',
-    opportunityId: 'opportunity-2',
-    title: 'Reunión de revisión',
-    opportunityTitle: 'Nuevo sistema de gestión',
-    customerName: 'TechNova',
-    scheduledTime: '16:00',
-    type: 'MEETING',
-  },
-];
-
-/**
- * Página principal de la aplicación.
- *
- * Su objetivo es ofrecer una fotografía rápida y operativa del trabajo
- * comercial pendiente.
- *
- * La prioridad no es mostrar gráficos decorativos, sino responder:
- *
- * "¿Qué necesita mi atención hoy?"
- */
 export function DashboardPage() {
+  const { customers } = useCustomers();
+  const { opportunities } = useOpportunities();
+  const agenda = useAgenda();
+  const open = opportunities.filter(o => isOpportunityOpen(o.status));
+  const names = new Map(customers.map(c => [c.id, c.companyName || c.name]));
+
+  // Mientras no haya API, mostramos solo puntuaciones disponibles.
+  const priorityOpportunities: DashboardPriorityOpportunity[] = open
+    .flatMap(o => o.priorityLevel === null || o.priorityScore === null ? [] : [{
+      id: o.id,
+      title: o.title,
+      customerName: names.get(o.customerId) ?? 'Cliente no disponible',
+      priorityLevel: o.priorityLevel,
+      priorityScore: o.priorityScore,
+    }])
+    .sort((a, b) => b.priorityScore - a.priorityScore)
+    .slice(0, 5);
+
+  const todayFollowUps: DashboardTodayFollowUp[] = agenda
+    .filter(item => item.period === 'TODAY')
+    .map(item => {
+      const owner = opportunities.find(o => o.id === item.opportunityId);
+      return {
+        id: item.id,
+        opportunityId: item.opportunityId,
+        title: item.notes || contactTypes[item.type],
+        opportunityTitle: owner?.title ?? 'Oportunidad no disponible',
+        customerName: names.get(owner?.customerId ?? '') ?? 'Cliente no disponible',
+        scheduledTime: time.format(new Date(item.scheduledAt)),
+        type: item.type,
+      };
+    });
+
+  const dashboardSummary = {
+    openOpportunities: open.length,
+    pendingFollowUps: agenda.filter(item => item.status === 'PENDING').length,
+    overdueFollowUps: agenda.filter(item => item.period === 'OVERDUE').length,
+    todayFollowUps: todayFollowUps.length,
+  };
+
   return (
     <section className="dashboard">
       <PageHeader
         title="Dashboard"
-        description="Aquí tienes un resumen de tu actividad comercial."
+        description="Datos de demostración · Día comercial UTC · Horas locales"
       />
 
       {/*

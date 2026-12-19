@@ -68,7 +68,7 @@ const navigationItems = [
  * La Sidebar NO contiene lógica de negocio.
  * Su responsabilidad es exclusivamente navegación y presentación.
  */
-export function Sidebar() {
+export function Sidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
   return (
     <aside className="sidebar">
       {/*
@@ -122,6 +122,7 @@ export function Sidebar() {
             <NavLink
               key={item.to}
               to={item.to}
+              onClick={onNavigate}
               className={({ isActive }) =>
                 [
                   'sidebar__nav-link',
@@ -166,6 +167,7 @@ export function Sidebar() {
       >
         <NavLink
           to="/organization"
+          onClick={onNavigate}
           className={({ isActive }) =>
             [
               'sidebar__nav-link',

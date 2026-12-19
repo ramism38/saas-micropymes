@@ -1,3 +1,6 @@
+import type { Activity, manualTypes } from '../../activities/history';
+import type { Quote, Draft, QuoteAction } from '../../quotes/quotes';
+import type { FollowUp, Schedule } from '../../follow-ups/agenda';
 
 import { createContext } from 'react';
 
@@ -92,6 +95,14 @@ export type ChangeOpportunityStatusResult =
 export interface OpportunitiesContextValue {
   /** Colección actual de oportunidades. */
   opportunities: OpportunityListItem[];
+  activities: Activity[];
+  addActivity: (id: string, type: keyof typeof manualTypes, description: string) => boolean;
+  quotes: Quote[];
+  saveDraft: (opportunityId: string, data: Draft, id?: string) => boolean;
+  changeQuote: (id: string, action: QuoteAction) => boolean;
+  followUps: FollowUp[];
+  saveFollowUp: (data: Schedule, id?: string) => boolean;
+  finishFollowUp: (id: string, action: 'complete' | 'cancel') => void;
 
   /** Crea una oportunidad nueva. */
   createOpportunity: (

@@ -1,7 +1,13 @@
+import { useHistory } from '../../activities/useHistory';
+import { manualTypes } from '../../activities/history';
+import { useQuotes } from '../../quotes/useQuotes';
+import { OPPORTUNITY_STATUS_LABELS } from '../constants/opportunity.constants';
+import { agendaReducer, type Schedule } from '../../follow-ups/agenda';
 
 import {
   useCallback,
   useMemo,
+  useReducer,
   useState,
 } from 'react';
 
@@ -26,6 +32,7 @@ import type {
 import { OpportunitiesContext } from './OpportunitiesContext';
 
 import type {
+  OpportunitiesContextValue,
   ChangeOpportunityStatusResult,
   CreateOpportunityResult,
   UpdateOpportunityResult,
@@ -67,14 +74,51 @@ export function OpportunitiesProvider({
       () => [...mockOpportunities],
     );
 
-  /**
-   * Accedemos a Clientes para:
-   *
-   * - comprobar si un cliente existe;
-   * - impedir operaciones sobre clientes archivados;
-   * - registrar nuevas oportunidades;
-   * - ajustar el número de oportunidades abiertas.
-   */
+  const { activities, record } = useHistory();
+  const { quotes, hasAccepted, saveDraft, applyQuote } = useQuotes(opportunities, record);
+
+  const addActivity = useCallback((
+    id: string, type: keyof typeof manualTypes, description: string,
+  ) => {
+    const target = opportunities.find(o => o.id === id);
+    if (!target || !isOpportunityOpen(target.status) || !Object.hasOwn(manualTypes, type)) {
+      return false;
+    }
+    record(id, type, description);
+    return true;
+  }, [opportunities, record]);
+
+  // Compartimos la agenda con las fichas para cancelar pendientes al cerrar.
+  const [followUps, dispatch] = useReducer(agendaReducer, []);
+
+  const saveFollowUp = useCallback((data: Schedule, id?: string) => {
+    const target = opportunities.find(item => item.id === data.opportunityId);
+    if (!target || !isOpportunityOpen(target.status) ||
+        !Number.isFinite(Date.parse(data.scheduledAt))) return false;
+
+    if (id) {
+      if (!followUps.some(item => item.id === id && item.status === 'PENDING'
+        && item.opportunityId === target.id)) return false;
+      dispatch({ kind: 'edit', id, data });
+    } else {
+      dispatch({ kind: 'schedule', id: crypto.randomUUID(), data });
+    }
+    return true;
+  }, [opportunities, followUps]);
+
+  const finishFollowUp = useCallback((id: string, action: 'complete' | 'cancel') => {
+    if (action === 'cancel') {
+      dispatch({ kind: 'cancel', id });
+      return;
+    }
+    const task = followUps.find(item => item.id === id);
+    const target = opportunities.find(item => item.id === task?.opportunityId);
+    if (task?.status === 'PENDING' && target && isOpportunityOpen(target.status)) {
+      record(target.id, 'FOLLOW_UP_COMPLETED');
+      dispatch({ kind: 'complete', id, at: new Date().toISOString() });
+    }
+  }, [opportunities, followUps, record]);
+
   const {
     customers,
     registerNewOpportunityForCustomer,
@@ -157,6 +201,7 @@ export function OpportunitiesProvider({
       };
 
       // Añadimos la oportunidad al principio del listado.
+      record(newOpportunity.id, 'OPPORTUNITY_CREATED');
       setOpportunities((current) => [
         newOpportunity,
         ...current,
@@ -167,7 +212,7 @@ export function OpportunitiesProvider({
         opportunity: newOpportunity,
       };
     },
-    [registerNewOpportunityForCustomer],
+    [registerNewOpportunityForCustomer, record],
   );
 
   /**
@@ -228,6 +273,10 @@ export function OpportunitiesProvider({
       }
 
       // Normalizamos el título y comprobamos el importe.
+      if (!isOpportunityOpen(opportunity.status)) {
+        return { ok: false, reason: 'invalid-data' };
+      }
+
       const title = data.title.trim();
 
       const invalidEstimatedValue =
@@ -380,9 +429,7 @@ export function OpportunitiesProvider({
        *   cerrada -> abierta
        *   Contador +1.
        *
-       * WON -> LOST:
-       *   cerrada -> cerrada
-       *   Contador sin cambios.
+       * El backend prohíbe pasar directamente de WON a LOST o viceversa.
        */
       const wasOpen = isOpportunityOpen(
         opportunity.status,
@@ -391,6 +438,10 @@ export function OpportunitiesProvider({
       const willBeOpen = isOpportunityOpen(
         nextStatus,
       );
+
+      if (!wasOpen && (!willBeOpen || hasAccepted(id))) {
+        return { ok: false, reason: 'invalid-status' };
+      }
 
       if (wasOpen !== willBeOpen) {
         const change: -1 | 1 = willBeOpen ? 1 : -1;
@@ -434,6 +485,10 @@ export function OpportunitiesProvider({
        * La prioridad queda pendiente de cálculo porque
        * el estado comercial puede afectar a sus reglas.
        */
+      record(id, 'STATUS_CHANGE',
+        `${OPPORTUNITY_STATUS_LABELS[opportunity.status]} → ${OPPORTUNITY_STATUS_LABELS[nextStatus]}`);
+      if (!willBeOpen) dispatch({ kind: 'closeOpportunity', opportunityId: id });
+
       const updatedOpportunity: OpportunityListItem = {
         ...opportunity,
 
@@ -458,6 +513,8 @@ export function OpportunitiesProvider({
       opportunities,
       customers,
       adjustOpenOpportunityCount,
+      record,
+      hasAccepted,
     ],
   );
 
@@ -469,18 +526,39 @@ export function OpportunitiesProvider({
    * Exponemos las tres operaciones de Oportunidades
    * y la colección de datos actual.
    */
+  const changeQuote = useCallback<OpportunitiesContextValue['changeQuote']>(
+    (id, action) => applyQuote(id, action, changeOpportunityStatus),
+    [applyQuote, changeOpportunityStatus],
+  );
+
   const contextValue = useMemo(
     () => ({
       opportunities,
       createOpportunity,
       updateOpportunity,
       changeOpportunityStatus,
+      followUps,
+      saveFollowUp,
+      finishFollowUp,
+      activities,
+      addActivity,
+      quotes,
+      saveDraft,
+      changeQuote,
     }),
     [
       opportunities,
       createOpportunity,
       updateOpportunity,
       changeOpportunityStatus,
+      followUps,
+      saveFollowUp,
+      finishFollowUp,
+      activities,
+      addActivity,
+      quotes,
+      saveDraft,
+      changeQuote,
     ],
   );
 
