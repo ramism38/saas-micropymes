@@ -1,8 +1,8 @@
 # SaaS Micropymes
 
-Backend de un SaaS orientado a **micropymes y autónomos** para centralizar el seguimiento comercial de clientes, oportunidades, presupuestos y tareas de seguimiento, reduciendo la pérdida de oportunidades por falta de organización o seguimiento.
+SaaS orientado a **micropymes y autónomos** para centralizar el seguimiento comercial de clientes, oportunidades, presupuestos y tareas de seguimiento, reduciendo la pérdida de oportunidades por falta de organización o seguimiento.
 
-> **Estado actual:** backend del MVP completado. La interfaz web se desarrollará en una fase posterior.
+> **MVP en validación local.** La aplicación React usa la API de Spring Boot. Consulta la [guía del frontend](frontend/README.md), el [registro de hitos](docs/PROGRESO.md) y la [guía de entrega](docs/ENTREGA.md).
 
 ---
 
@@ -22,7 +22,9 @@ Además, incorpora priorización automática, un dashboard diario y un historial
 
 | Área | Tecnología |
 |---|---|
-| Lenguaje | Java 21 |
+| Backend | Java 21 |
+| Web | React 19, TypeScript 6, Router 7, Vite 8 |
+| Pruebas web | Node 24, Playwright y Chromium |
 | Framework | Spring Boot 4.1.1 |
 | API | REST / JSON |
 | Seguridad | Spring Security + HttpSession + CSRF |
@@ -504,7 +506,7 @@ Windows:
 Linux/macOS:
 
 ```bash
-./mvnw spring-boot:run
+sh mvnw spring-boot:run
 ```
 
 El backend quedará disponible en:
@@ -541,7 +543,7 @@ Windows:
 Linux/macOS:
 
 ```bash
-./mvnw clean test
+sh mvnw clean test
 ```
 
 Los tests de integración levantan automáticamente una instancia temporal de PostgreSQL mediante Testcontainers.
@@ -559,7 +561,7 @@ Windows:
 Linux/macOS:
 
 ```bash
-./mvnw clean package
+sh mvnw clean package
 ```
 
 El artefacto generado queda en:
@@ -617,7 +619,7 @@ Tests de integración
 Tests end-to-end
 ```
 
-La siguiente etapa del proyecto es el desarrollo del frontend web y su integración con esta API.
+La interfaz está en frontend. El modo normal requiere Spring Boot y PostgreSQL. Las pruebas aisladas de interfaz usan datos en memoria.
 
 ---
 

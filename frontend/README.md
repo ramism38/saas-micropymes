@@ -1,75 +1,34 @@
-# React + TypeScript + Vite
+# SaaS Micropymes · aplicación web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Usa Node 24 y npm con el lockfile del repositorio. Antes de entrar en la aplicación, levanta PostgreSQL y el backend local como indica el [README principal](../README.md).
 
-Currently, two official plugins are available:
+Desde este directorio ejecuta en desarrollo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm ci
+npm run dev -- --host 127.0.0.1 --strictPort
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Vite usa el puerto 5173. El proxy envía /api al puerto 8080 conservando Host. Abre /register para crear una cuenta local o /login para acceder con una existente. El alta crea también una organización y una sesión.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Pruebas
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm run lint
+npm test
+npm run build
 ```
+
+Para Playwright instala Chromium con `npx playwright install chromium` o usa el instalado en la nube con `export CHROMIUM_PATH=/usr/bin/chromium`. Ejecuta las suites en serie porque ambas reservan el puerto 5174.
+
+- `npm run test:e2e` usa Vite en modo fixtures, una sesión simulada y proveedores en memoria. Permite controlar la hora de vencimiento.
+- `npm run test:integration` compila y sirve dist con Vite Preview. Usa la API y la base de desarrollo reales. Arranca primero Spring local. Crea usuarios con direcciones únicas de example.test y registros comerciales que permanecen en la base. No apuntes estas pruebas a una base de producción.
+
+## Flujo de datos
+
+1. El loader de React Router en features/auth/session.ts comprueba la sesión y contrasta la organización seleccionada con las membresías devueltas por Spring. El identificador de preferencia se guarda por usuario en sessionStorage.
+2. features/commercial/loadCommercial.ts adapta las respuestas a los modelos de pantalla. El Dashboard consume su endpoint diario. Para conservar los filtros y recuentos existentes, las tablas recorren las páginas de 100 registros. Al crecer los volúmenes habrá que trasladar los recuentos y filtros al servidor. El endpoint de prioridades limita el resultado a 100 oportunidades.
+3. CommercialProvider mantiene los contextos de clientes y oportunidades. Después de una escritura vuelve a leer los datos y sus efectos cruzados. El cambio de organización recrea el árbol de proveedores. Los mocks quedan reservados al modo fixtures.
+4. api/client.ts usa cookies de sesión y solicita CSRF antes de escribir. No guardes contraseñas ni tokens en el almacenamiento web. Spring comprueba los permisos, el aislamiento de cada organización y las transiciones de estado.
+
+La agenda presenta horas locales y agrupa el día comercial en UTC. El vencimiento real de presupuestos lo procesa Spring cada hora. Marcar un presupuesto como enviado no envía un correo.
