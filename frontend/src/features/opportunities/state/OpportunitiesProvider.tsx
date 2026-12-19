@@ -1,7 +1,9 @@
+import { agendaReducer, type Schedule } from '../../follow-ups/agenda';
 
 import {
   useCallback,
   useMemo,
+  useReducer,
   useState,
 } from 'react';
 
@@ -75,6 +77,36 @@ export function OpportunitiesProvider({
    * - registrar nuevas oportunidades;
    * - ajustar el número de oportunidades abiertas.
    */
+  // Compartimos la agenda con las fichas para cancelar pendientes al cerrar.
+  const [followUps, dispatch] = useReducer(agendaReducer, []);
+
+  const saveFollowUp = useCallback((data: Schedule, id?: string) => {
+    const target = opportunities.find(item => item.id === data.opportunityId);
+    if (!target || !isOpportunityOpen(target.status) ||
+        !Number.isFinite(Date.parse(data.scheduledAt))) return false;
+
+    if (id) {
+      if (!followUps.some(item => item.id === id && item.status === 'PENDING'
+        && item.opportunityId === target.id)) return false;
+      dispatch({ kind: 'edit', id, data });
+    } else {
+      dispatch({ kind: 'schedule', id: crypto.randomUUID(), data });
+    }
+    return true;
+  }, [opportunities, followUps]);
+
+  const finishFollowUp = useCallback((id: string, action: 'complete' | 'cancel') => {
+    if (action === 'cancel') {
+      dispatch({ kind: 'cancel', id });
+      return;
+    }
+    const task = followUps.find(item => item.id === id);
+    const target = opportunities.find(item => item.id === task?.opportunityId);
+    if (target && isOpportunityOpen(target.status)) {
+      dispatch({ kind: 'complete', id, at: new Date().toISOString() });
+    }
+  }, [opportunities, followUps]);
+
   const {
     customers,
     registerNewOpportunityForCustomer,
@@ -228,6 +260,10 @@ export function OpportunitiesProvider({
       }
 
       // Normalizamos el título y comprobamos el importe.
+      if (!isOpportunityOpen(opportunity.status)) {
+        return { ok: false, reason: 'invalid-data' };
+      }
+
       const title = data.title.trim();
 
       const invalidEstimatedValue =
@@ -380,9 +416,7 @@ export function OpportunitiesProvider({
        *   cerrada -> abierta
        *   Contador +1.
        *
-       * WON -> LOST:
-       *   cerrada -> cerrada
-       *   Contador sin cambios.
+       * El backend prohíbe pasar directamente de WON a LOST o viceversa.
        */
       const wasOpen = isOpportunityOpen(
         opportunity.status,
@@ -391,6 +425,10 @@ export function OpportunitiesProvider({
       const willBeOpen = isOpportunityOpen(
         nextStatus,
       );
+
+      if (!wasOpen && !willBeOpen) {
+        return { ok: false, reason: 'invalid-status' };
+      }
 
       if (wasOpen !== willBeOpen) {
         const change: -1 | 1 = willBeOpen ? 1 : -1;
@@ -434,6 +472,8 @@ export function OpportunitiesProvider({
        * La prioridad queda pendiente de cálculo porque
        * el estado comercial puede afectar a sus reglas.
        */
+      if (!willBeOpen) dispatch({ kind: 'closeOpportunity', opportunityId: id });
+
       const updatedOpportunity: OpportunityListItem = {
         ...opportunity,
 
@@ -475,12 +515,18 @@ export function OpportunitiesProvider({
       createOpportunity,
       updateOpportunity,
       changeOpportunityStatus,
+      followUps,
+      saveFollowUp,
+      finishFollowUp,
     }),
     [
       opportunities,
       createOpportunity,
       updateOpportunity,
       changeOpportunityStatus,
+      followUps,
+      saveFollowUp,
+      finishFollowUp,
     ],
   );
 

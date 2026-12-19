@@ -29,3 +29,6 @@ En cada hito ejecutar build y lint del frontend, pruebas automatizadas aplicable
 ## Registro
 
 - Base: PostgreSQL acepta conexiones, instalación con npm ci, build y lint correctos. Vite entrega el router. La máquina traía JRE sin javac. Validación con JDK completo en curso.
+- Entorno validado con JDK 21 de Temurin, Maven Wrapper y PostgreSQL 17. Dos ejecuciones de 63 pruebas Java correctas, sin omisiones. Spring local devuelve salud UP, CSRF y 401 sin sesión. Configuración de instalación y arranque guardada en borrador.
+- Hito 1 implementado en memoria. Agenda global y por ficha comparten un reductor desde OpportunitiesProvider para cancelar pendientes solo después de un cierre válido. Las horas se introducen localmente y se clasifican con el límite UTC del servidor. Se bloquean edición de oportunidades cerradas y cambios directos entre cierres. Sin asignaciones hasta disponer de miembros reales. La recarga reinicia la demo.
+- Verificación H1: desde frontend con Node 24, npm test (4/4), npm run build y npm run lint correctos. Chromium comprobó alta, edición, completar, cancelar, navegar a ficha, cerrar, reabrir sin recuperar pendientes y ancho de 375 px. El evento de actividad al completar corresponde al hito 3.

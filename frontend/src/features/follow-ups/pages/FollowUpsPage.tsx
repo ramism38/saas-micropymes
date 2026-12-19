@@ -1,21 +1,5 @@
-/**
- * Página global de seguimientos.
- *
- * Más adelante permitirá consultar y gestionar:
- * - vencidos;
- * - programados para hoy;
- * - próximos;
- * - completados;
- * - cancelados.
- */
-export function FollowUpsPage() {
-  return (
-    <main>
-      <h1>Seguimientos</h1>
+import { Agenda } from '../components/Agenda';
 
-      <p>
-        Organiza tus próximos contactos comerciales.
-      </p>
-    </main>
-  );
+export function FollowUpsPage() {
+  return <Agenda />;
 }

@@ -1,3 +1,4 @@
+import type { FollowUp, Schedule } from '../../follow-ups/agenda';
 
 import { createContext } from 'react';
 
@@ -92,6 +93,9 @@ export type ChangeOpportunityStatusResult =
 export interface OpportunitiesContextValue {
   /** Colección actual de oportunidades. */
   opportunities: OpportunityListItem[];
+  followUps: FollowUp[];
+  saveFollowUp: (data: Schedule, id?: string) => boolean;
+  finishFollowUp: (id: string, action: 'complete' | 'cancel') => void;
 
   /** Crea una oportunidad nueva. */
   createOpportunity: (
