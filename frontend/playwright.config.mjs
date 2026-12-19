@@ -8,7 +8,7 @@ export default defineConfig({
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 5174 --strictPort',
+    command: 'npm run dev -- --host 127.0.0.1 --port 5174 --strictPort --mode fixtures',
     url: 'http://127.0.0.1:5174',
   },
 });

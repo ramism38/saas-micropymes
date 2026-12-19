@@ -4,6 +4,7 @@ export const contactTypes = {
 };
 
 export interface Schedule {
+  assignedToMemberId?: string | null;
   opportunityId: string;
   type: keyof typeof contactTypes;
   scheduledAt: string;
@@ -11,6 +12,7 @@ export interface Schedule {
 }
 
 export interface FollowUp extends Schedule {
+  assignedToName?: string | null;
   id: string;
   status: 'PENDING' | 'COMPLETED' | 'CANCELLED';
   completedAt: string | null;

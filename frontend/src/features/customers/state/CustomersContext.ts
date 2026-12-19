@@ -24,7 +24,8 @@ export type ArchiveCustomerResult =
   | 'archived'
   | 'not-found'
   | 'already-archived'
-  | 'has-open-opportunities';
+  | 'has-open-opportunities'
+  | 'error';
 
 /**
  * Posibles resultados de intentar restaurar un cliente.
@@ -32,7 +33,8 @@ export type ArchiveCustomerResult =
 export type RestoreCustomerResult =
   | 'restored'
   | 'not-found'
-  | 'already-active';
+  | 'already-active'
+  | 'error';
 
 
 /**
@@ -70,13 +72,13 @@ export interface CustomersContextValue {
   /** Crea un nuevo cliente. */
   createCustomer: (
     data: CustomerFormData,
-  ) => CustomerListItem;
+  ) => CustomerListItem | Promise<CustomerListItem>;
 
   /** Actualiza los campos editables de un cliente. */
   updateCustomer: (
     id: string,
     data: CustomerFormData,
-  ) => void;
+  ) => void | Promise<void>;
 
   /**
    * Archiva un cliente.
@@ -86,14 +88,14 @@ export interface CustomersContextValue {
    */
   archiveCustomer: (
     id: string,
-  ) => ArchiveCustomerResult;
+  ) => ArchiveCustomerResult | Promise<ArchiveCustomerResult>;
 
   /**
    * Restaura un cliente archivado.
    */
   restoreCustomer: (
     id: string,
-  ) => RestoreCustomerResult;
+  ) => RestoreCustomerResult | Promise<RestoreCustomerResult>;
 
 
 /**
@@ -106,7 +108,7 @@ export interface CustomersContextValue {
  *
  * Es una operación temporal de sincronización de mocks.
  */
-registerNewOpportunityForCustomer: (
+registerNewOpportunityForCustomer?: (
   customerId: string,
 ) => RegisterOpportunityResult;
 
@@ -120,7 +122,7 @@ registerNewOpportunityForCustomer: (
  * Devuelve un resultado que indica si la operación
  * se ha podido realizar.
  */
-adjustOpenOpportunityCount: (
+adjustOpenOpportunityCount?: (
   customerId: string,
   change: -1 | 1,
 ) => AdjustOpenOpportunityCountResult;

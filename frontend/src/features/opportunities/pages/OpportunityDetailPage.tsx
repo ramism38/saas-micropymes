@@ -1,3 +1,4 @@
+import { formatAmount } from '../formatAmount';
 import { QuotePanel } from '../../quotes/QuotePanel';
 import { ActivityPanel } from '../../activities/ActivityPanel';
 import { Agenda } from '../../follow-ups/components/Agenda';
@@ -43,23 +44,6 @@ import '../OpportunityDetail.css';
 
 /**
  * ============================================================
- * FORMATEADOR DE IMPORTES
- * ============================================================
- *
- * Muestra valores económicos con el formato español.
- *
- * Se declara fuera del componente para evitar crear
- * una nueva instancia cada vez que React renderiza.
- */
-const euroFormatter = new Intl.NumberFormat('es-ES', {
-  style: 'currency',
-  currency: 'EUR',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
-/**
- * ============================================================
  * OPPORTUNITY DETAIL PAGE
  * ============================================================
  *
@@ -100,11 +84,13 @@ export function OpportunityDetailPage() {
   const {
     opportunities,
     quotes,
+    setArchived,
     updateOpportunity,
     changeOpportunityStatus,
   } = useOpportunities();
 
   /** Clientes compartidos. */
+  const [confirmArchive, setConfirmArchive] = useState(false);
   const { customers } = useCustomers();
 
   /**
@@ -166,10 +152,10 @@ export function OpportunityDetailPage() {
    * - mostramos confirmación;
    * - la ficha se actualiza automáticamente.
    */
-  function handleSaveChanges(
+  async function handleSaveChanges(
     data: OpportunityEditData,
-  ): UpdateOpportunityResult {
-    const result = updateOpportunity(
+  ): Promise<UpdateOpportunityResult> {
+    const result = await updateOpportunity(
       opportunityId ?? '',
       data,
     );
@@ -179,8 +165,7 @@ export function OpportunityDetailPage() {
       setError(null);
 
       setFeedback(
-        'Oportunidad actualizada temporalmente. ' +
-        'Su prioridad está pendiente de cálculo.',
+        'Oportunidad actualizada.',
       );
     }
 
@@ -200,14 +185,14 @@ export function OpportunityDetailPage() {
    * Esta función traduce los resultados de negocio
    * a mensajes comprensibles para el usuario.
    */
-  function applyStatusChange(
+  async function applyStatusChange(
     nextStatus: OpportunityStatus,
   ) {
     if (!opportunityId) {
       return;
     }
 
-    const result = changeOpportunityStatus(
+    const result = await changeOpportunityStatus(
       opportunityId,
       nextStatus,
     );
@@ -217,7 +202,7 @@ export function OpportunityDetailPage() {
 
       setFeedback(
         `Estado actualizado a "${OPPORTUNITY_STATUS_LABELS[nextStatus]}". ` +
-        'Los cambios son temporales y la prioridad está pendiente.',
+        'Cambios guardados.',
       );
 
       return;
@@ -345,8 +330,7 @@ export function OpportunityDetailPage() {
   const hasAcceptedQuote = quotes.some(q =>
     q.opportunityId === opportunity.id && q.status === 'ACCEPTED');
   const isReadOnly =
-    !customer ||
-    customer.archived;
+    !customer || customer.archived || !!opportunity.archived;
 
   /**
    * ==========================================================
@@ -419,7 +403,7 @@ export function OpportunityDetailPage() {
        * Mantenemos la información visible, pero no
        * permitimos editar ni cambiar el estado.
        */}
-      {isReadOnly && (
+      {isReadOnly && !opportunity.archived && (
         <div className="opportunity-detail__notice">
           {customer?.archived
             ? 'El cliente asociado está archivado. ' +
@@ -428,6 +412,25 @@ export function OpportunityDetailPage() {
               'No es posible modificar la oportunidad.'}
         </div>
       )}
+
+      {setArchived && <div>
+        <Button variant="secondary" disabled={!!opportunity.archived && customer?.archived}
+          onClick={() => setConfirmArchive(true)}>
+          {opportunity.archived ? 'Restaurar oportunidad' : 'Archivar oportunidad'}
+        </Button>
+        {opportunity.archived && customer?.archived && <p>Restaura primero al cliente.</p>}
+        {confirmArchive && <ConfirmDialog
+          title={opportunity.archived ? 'Restaurar oportunidad' : 'Archivar oportunidad'}
+          description={opportunity.archived ? 'Volverá al listado de oportunidades.'
+            : 'Se cancelarán los seguimientos pendientes de esta oportunidad.'}
+          confirmLabel="Confirmar"
+          onCancel={() => setConfirmArchive(false)}
+          onConfirm={() => {
+            setConfirmArchive(false);
+            setFeedback(null);
+            void setArchived(opportunity.id, !opportunity.archived);
+          }} />}
+      </div>}
 
       {/* Mensajes de resultado. */}
       {feedback && (
@@ -476,11 +479,7 @@ export function OpportunityDetailPage() {
               <dt>Valor estimado</dt>
 
               <dd>
-                {opportunity.estimatedValue === undefined
-                  ? 'Sin valorar'
-                  : euroFormatter.format(
-                      opportunity.estimatedValue,
-                    )}
+                {formatAmount(opportunity)}
               </dd>
             </div>
 
@@ -581,7 +580,7 @@ export function OpportunityDetailPage() {
             <p>
               {hasPriority
                 ? `Puntuación: ${opportunity.priorityScore}/100`
-                : 'Sin calcular. Pendiente de las reglas del backend.'}
+                : 'Sin puntuación disponible.'}
             </p>
           </div>
         </article>
@@ -596,13 +595,13 @@ export function OpportunityDetailPage() {
        */}
       <div className="opportunity-detail__summary">
         <strong>
-          {isOpportunityOpen(opportunity.status)
+          {opportunity.archived ? 'Oportunidad archivada' : isOpportunityOpen(opportunity.status)
             ? 'Oportunidad abierta'
             : 'Oportunidad cerrada'}
         </strong>
 
         <p>
-          {isOpportunityOpen(opportunity.status)
+          {opportunity.archived ? 'Restaura la oportunidad para volver a gestionarla.' : isOpportunityOpen(opportunity.status)
             ? 'Esta oportunidad continúa formando parte ' +
               'del proceso comercial activo.'
             : 'Esta oportunidad ya no cuenta como abierta ' +
@@ -656,7 +655,7 @@ export function OpportunityDetailPage() {
                 : 'La oportunidad ya estaba cerrada, ' +
                   'por lo que el contador no cambiará.'
             ) +
-            '\n\nLa prioridad quedará pendiente de cálculo.'
+            '\n\nEl cambio se registrará en el historial.'
           }
           confirmLabel={
             pendingStatus === 'WON'

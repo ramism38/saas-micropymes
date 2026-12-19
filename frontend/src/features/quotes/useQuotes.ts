@@ -41,7 +41,10 @@ export function useQuotes(opportunities: OpportunityListItem[], record: RecordAc
     if (!quote || !target) return false;
     const result = transition(quote, action, target.status, hasAccepted(target.id), Date.now());
     if (!result) return false;
-    if (result.stage !== target.status && !changeStatus(target.id, result.stage).ok) return false;
+    if (result.stage !== target.status) {
+      const updated = changeStatus(target.id, result.stage);
+      if (updated instanceof Promise || !updated.ok) return false;
+    }
     setQuotes(items => items.map(q => q.id === id ? result.quote : q));
     if (action === 'send') record(target.id, 'QUOTE_SENT');
     return true;

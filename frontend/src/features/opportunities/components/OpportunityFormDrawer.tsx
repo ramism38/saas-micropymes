@@ -1,3 +1,5 @@
+import { useOpportunities } from '../state/useOpportunities';
+import { errorMessage } from '../../../api/client';
 
 import { useId, useState } from 'react';
 
@@ -36,7 +38,7 @@ import '../OpportunityForm.css';
 interface OpportunityFormDrawerProps {
   onCreate: (
     data: OpportunityFormData,
-  ) => CreateOpportunityResult;
+  ) => Promise<CreateOpportunityResult>;
 
   onClose: () => void;
 }
@@ -97,6 +99,7 @@ export function OpportunityFormDrawer({
    * Si creamos un cliente en el módulo Clientes,
    * también estará disponible aquí.
    */
+  const { defaultCurrency } = useOpportunities();
   const { customers } = useCustomers();
 
   /**
@@ -177,9 +180,12 @@ export function OpportunityFormDrawer({
    * Comprobamos explícitamente las reglas del formulario
    * antes de llamar al proveedor.
    */
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     // Evita que el navegador recargue la página.
     event.preventDefault();
+    if (saving) return;
 
     const nextErrors: OpportunityFormErrors = {};
 
@@ -288,7 +294,16 @@ export function OpportunityFormDrawer({
      * El proveedor puede rechazarla si el cliente cambia
      * de estado o si recibe datos incorrectos.
      */
-    const result = onCreate(formData);
+    let result;
+    setSaving(true);
+    try {
+      result = await onCreate(formData);
+    } catch (cause) {
+      setFormError(errorMessage(cause));
+      return;
+    } finally {
+      setSaving(false);
+    }
 
     if (result.ok) {
       /**
@@ -399,7 +414,7 @@ export function OpportunityFormDrawer({
                   ? `${customerId}-error`
                   : undefined
               }
-              disabled={activeCustomers.length === 0}
+              disabled={saving || activeCustomers.length === 0}
               onChange={(event) =>
                 updateField('customerId', event.target.value)
               }
@@ -472,7 +487,7 @@ export function OpportunityFormDrawer({
            */}
           <div className="opportunity-form__field">
             <label htmlFor={estimatedValueId}>
-              Valor estimado (€)
+              Valor estimado ({defaultCurrency ?? 'EUR'})
             </label>
 
             <input
@@ -515,8 +530,7 @@ export function OpportunityFormDrawer({
             <strong>Estado inicial: Nueva</strong>
 
             <p>
-              La prioridad quedará pendiente de cálculo
-              hasta conectar las reglas de Spring Boot.
+              El sistema calcula la prioridad de las oportunidades abiertas.
             </p>
           </div>
 
@@ -552,7 +566,7 @@ export function OpportunityFormDrawer({
 
           <Button
             type="submit"
-            disabled={activeCustomers.length === 0}
+            disabled={saving || activeCustomers.length === 0}
           >
             Crear oportunidad
           </Button>

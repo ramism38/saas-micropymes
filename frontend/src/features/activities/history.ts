@@ -3,6 +3,7 @@ export const manualTypes = {
 };
 export const activityLabels = {
   ...manualTypes,
+  SYSTEM: 'Sistema',
   OPPORTUNITY_CREATED: 'Oportunidad creada',
   STATUS_CHANGE: 'Cambio de estado',
   QUOTE_SENT: 'Presupuesto enviado',
@@ -16,6 +17,7 @@ export interface Activity {
   type: keyof typeof activityLabels;
   description: string;
   occurredAt: string;
+  actorName?: string | null;
 }
 
 export type RecordActivity = (

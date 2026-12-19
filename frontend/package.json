@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "playwright test",
-    "test:integration": "playwright test --config playwright.integration.config.mjs"
+    "test:integration": "npm run build && playwright test --config playwright.integration.config.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.52.0",

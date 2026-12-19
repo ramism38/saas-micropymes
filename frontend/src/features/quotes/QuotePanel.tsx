@@ -21,7 +21,7 @@ function amount(q: Quote) {
 export function QuotePanel({ opportunity }: { opportunity: OpportunityListItem }) {
   const { quotes, changeQuote } = useOpportunities();
   const items = quotes.filter(q => q.opportunityId === opportunity.id);
-  const open = isOpportunityOpen(opportunity.status);
+  const open = !opportunity.archived && isOpportunityOpen(opportunity.status);
   const [editor, setEditor] = useState<Quote | 'new' | null>(null);
   const [pending, setPending] = useState<{ quote: Quote; action: keyof typeof actions } | null>(null);
   const [error, setError] = useState('');
@@ -32,7 +32,7 @@ export function QuotePanel({ opportunity }: { opportunity: OpportunityListItem }
         <h2>Presupuestos</h2>
         {open && <Button onClick={() => setEditor('new')}>Nuevo presupuesto</Button>}
       </header>
-      <small>Simulación local. No se envían correos. Los datos se pierden al recargar.</small>
+      <small>Marcar como enviado registra el envío sin mandar un correo.</small>
       {!items.length && <p>No hay presupuestos para esta oportunidad.</p>}
       {error && <p role="alert">{error}</p>}
       {items.map(q => (
@@ -64,8 +64,8 @@ export function QuotePanel({ opportunity }: { opportunity: OpportunityListItem }
           : ' · Este cambio de estado es definitivo.')}
         confirmLabel="Confirmar" variant={pending.action === 'reject' ? 'danger' : 'primary'}
         onCancel={() => setPending(null)}
-        onConfirm={() => {
-          const ok = changeQuote(pending.quote.id, pending.action);
+        onConfirm={async () => {
+          const ok = await changeQuote(pending.quote.id, pending.action);
           setError(ok ? '' : 'Revisa la fecha de vencimiento y el estado de la oportunidad.');
           setPending(null);
         }} />}
@@ -76,11 +76,11 @@ export function QuotePanel({ opportunity }: { opportunity: OpportunityListItem }
 function DraftDrawer({ opportunityId, quote, onClose }: {
   opportunityId: string; quote?: Quote; onClose: () => void;
 }) {
-  const { saveDraft } = useOpportunities();
+  const { saveDraft, defaultCurrency, busy } = useOpportunities();
   const [error, setError] = useState('');
   return (
     <Drawer title={quote ? 'Editar borrador' : 'Nuevo presupuesto'} onClose={onClose}>
-      <form className="agenda-form" onSubmit={event => {
+      <form className="agenda-form" onSubmit={async event => {
         event.preventDefault();
         const fields = new FormData(event.currentTarget);
         const date = String(fields.get('expiresAt'));
@@ -89,7 +89,7 @@ function DraftDrawer({ opportunityId, quote, onClose }: {
           setError('Elige una hora local válida.');
           return;
         }
-        const ok = saveDraft(opportunityId, {
+        const ok = await saveDraft(opportunityId, {
           amount: Number(fields.get('amount')),
           currency: String(fields.get('currency')),
           expiresAt,
@@ -103,7 +103,7 @@ function DraftDrawer({ opportunityId, quote, onClose }: {
             name="amount" defaultValue={quote?.amount} />
         </label>
         <label>Moneda (tres letras)
-          <input name="currency" defaultValue={quote?.currency ?? 'EUR'} required
+          <input name="currency" defaultValue={quote?.currency ?? defaultCurrency ?? 'EUR'} required
             pattern="[A-Za-z]{3}" maxLength={3} />
         </label>
         <label>Vencimiento (hora local)
@@ -112,7 +112,7 @@ function DraftDrawer({ opportunityId, quote, onClose }: {
         </label>
         <label>Notas<textarea name="notes" rows={4} defaultValue={quote?.notes} /></label>
         {error && <p role="alert">{error}</p>}
-        <Button type="submit">Guardar borrador</Button>
+        <Button type="submit" disabled={busy}>Guardar borrador</Button>
       </form>
     </Drawer>
   );
