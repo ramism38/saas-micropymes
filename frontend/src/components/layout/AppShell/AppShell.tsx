@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 
 import { Sidebar } from '../Sidebar/Sidebar';
 import { Topbar } from '../Topbar/Topbar';
@@ -18,6 +18,7 @@ import './AppShell.css';
  * La lógica específica de cada feature nunca debe vivir aquí.
  */
 export function AppShell() {
+  const { pathname } = useLocation();
   return (
     <div className="app-shell">
       {/*
@@ -42,6 +43,9 @@ export function AppShell() {
          */}
         <main className="app-shell__content">
           <div className="app-shell__content-inner">
+            {pathname !== '/organization' && <p className="app-shell__demo">
+              Demostración comercial · No introduzcas datos reales. Los cambios se pierden al recargar o cambiar de organización.
+            </p>}
             <Outlet />
           </div>
         </main>

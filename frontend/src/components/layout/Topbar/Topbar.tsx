@@ -1,3 +1,4 @@
+import { useSession } from '../../../features/auth/session';
 import { useState } from 'react';
 import { Sidebar } from '../Sidebar/Sidebar';
 import { Drawer } from '../../ui/Drawer/Drawer';
@@ -12,22 +13,8 @@ import { ThemeSelector } from '../../ui/ThemeSelector/ThemeSelector';
 
 import './Topbar.css';
 
-/**
- * Barra superior principal de la zona privada del SaaS.
- *
- * Actualmente contiene:
- *
- * - selector visual de organización;
- * - selector de apariencia;
- * - acceso visual al perfil.
- *
- * En esta fase todavía NO tenemos conectadas las organizaciones reales
- * del usuario ni el perfil con el backend.
- *
- * El objetivo es construir ahora la interfaz correcta y sustituir los
- * datos temporales por datos reales durante la integración.
- */
 export function Topbar() {
+  const { user, active, select } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className="topbar">
@@ -42,19 +29,6 @@ export function Topbar() {
       </div>
 
       <div className="topbar__actions">
-        {/*
-         * ==========================================================
-         * SELECTOR DE ORGANIZACIÓN
-         * ==========================================================
-         *
-         * Actualmente solo existe una opción temporal ("Mi Empresa").
-         *
-         * En Fase 6 este select se alimentará con las organizaciones
-         * reales a las que pertenece el usuario autenticado.
-         *
-         * El organizationId seleccionado terminará determinando qué
-         * datos aparecen en Dashboard, Clientes, Oportunidades, etc.
-         */}
         <div className="topbar__organization">
           <Building2
             className="topbar__organization-icon"
@@ -66,11 +40,12 @@ export function Topbar() {
           <select
             className="topbar__organization-select"
             aria-label="Organización activa"
-            defaultValue="current"
+            value={active.organizationId}
+            onChange={event => select(event.target.value)}
           >
-            <option value="current">
-              Mi Empresa
-            </option>
+            {user.organizations.map(m => (
+              <option key={m.organizationId} value={m.organizationId}>{m.organizationName}</option>
+            ))}
           </select>
         </div>
 

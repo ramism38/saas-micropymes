@@ -1,8 +1,8 @@
+import { Logout } from '../../../features/auth/Logout';
 import {
   Building2,
   CalendarCheck,
   LayoutDashboard,
-  LogOut,
   UserRound,
   UsersRound,
   BriefcaseBusiness,
@@ -58,12 +58,6 @@ const navigationItems = [
  * - permitir navegar entre las principales secciones;
  * - indicar visualmente qué ruta está activa;
  * - proporcionar acceso a la configuración de la organización.
- *
- * Más adelante también implementaremos:
- *
- * - versión móvil mediante un drawer;
- * - perfil real del usuario;
- * - cierre de sesión conectado al backend.
  *
  * La Sidebar NO contiene lógica de negocio.
  * Su responsabilidad es exclusivamente navegación y presentación.
@@ -197,11 +191,6 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
        * Utilizamos margin-top: auto desde CSS para colocar esta sección
        * al final de la Sidebar independientemente de la altura de pantalla.
        *
-       * Los botones todavía no ejecutan acciones reales porque todavía
-       * no hemos integrado perfil ni autenticación con el backend.
-       *
-       * Los dejamos deshabilitados temporalmente para no ofrecer al usuario
-       * acciones que aparentemente funcionan pero realmente no hacen nada.
        */}
       <div className="sidebar__footer">
         <button
@@ -219,20 +208,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
           <span>Mi perfil</span>
         </button>
 
-        <button
-          className="sidebar__footer-action"
-          type="button"
-          disabled
-          title="El cierre de sesión se conectará con el backend más adelante"
-        >
-          <LogOut
-            size={18}
-            strokeWidth={1.9}
-            aria-hidden="true"
-          />
-
-          <span>Cerrar sesión</span>
-        </button>
+        <Logout />
       </div>
     </aside>
   );
