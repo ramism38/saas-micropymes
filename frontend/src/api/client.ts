@@ -6,6 +6,14 @@ const messages: Record<string, string> = {
   MEMBER_ALREADY_EXISTS: 'La persona ya pertenece a esta organización.',
   USER_NOT_FOUND: 'No existe una cuenta con ese correo.',
   OWNER_PERMISSION_REQUIRED: 'Solo un propietario puede hacer este cambio.',
+  CUSTOMER_ARCHIVED: 'Restaura primero al cliente.',
+  CUSTOMER_HAS_ACTIVE_OPPORTUNITIES: 'El cliente tiene oportunidades abiertas.',
+  OPPORTUNITY_ARCHIVED: 'La oportunidad está archivada.',
+  OPPORTUNITY_CLOSED: 'La oportunidad ya se ha cerrado.',
+  OPPORTUNITY_HAS_ACCEPTED_QUOTE: 'Hay un presupuesto aceptado y no se puede reabrir.',
+  QUOTE_NOT_ACCEPTABLE: 'Comprueba que el presupuesto esté enviado y vigente.',
+  CONCURRENT_MODIFICATION: 'Otra persona modificó el registro. Recarga antes de continuar.',
+  ASSIGNED_MEMBER_INACTIVE: 'Selecciona un miembro activo.',
   VALIDATION_FAILED: 'Revisa los datos del formulario.',
 };
 

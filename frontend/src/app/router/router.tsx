@@ -69,7 +69,7 @@ export const router = createBrowserRouter([
     element: <Workspace />,
     hydrateFallbackElement: <p role="status">Comprobando sesión…</p>,
     errorElement: <main className="auth-page">
-      <p role="alert">No se pudo cargar la sesión.</p>
+      <p role="alert">No se pudo abrir esta página. Comprueba la conexión y tus permisos.</p>
       <a href="/dashboard">Reintentar</a>
       <a href="/login">Iniciar sesión</a>
     </main>,

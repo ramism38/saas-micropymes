@@ -29,13 +29,16 @@ const time = new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit' 
 
 export function DashboardPage() {
   const { customers } = useCustomers();
-  const { opportunities } = useOpportunities();
+  const { opportunities, dashboard } = useOpportunities();
   const agenda = useAgenda();
   const open = opportunities.filter(o => isOpportunityOpen(o.status));
   const names = new Map(customers.map(c => [c.id, c.companyName || c.name]));
 
-  // Mientras no haya API, mostramos solo puntuaciones disponibles.
-  const priorityOpportunities: DashboardPriorityOpportunity[] = open
+  // Solo las pruebas aisladas calculan el resumen en memoria.
+  const priorityOpportunities: DashboardPriorityOpportunity[] = dashboard ? dashboard.priorityOpportunities.map(o => ({
+    id: o.opportunityId, title: o.title, customerName: o.customerName,
+    priorityLevel: o.level, priorityScore: o.score,
+  })) : open
     .flatMap(o => o.priorityLevel === null || o.priorityScore === null ? [] : [{
       id: o.id,
       title: o.title,
@@ -46,7 +49,9 @@ export function DashboardPage() {
     .sort((a, b) => b.priorityScore - a.priorityScore)
     .slice(0, 5);
 
-  const todayFollowUps: DashboardTodayFollowUp[] = agenda
+  const todayFollowUps: DashboardTodayFollowUp[] = dashboard ? dashboard.todayFollowUps.map(item => ({
+    ...item, title: contactTypes[item.type], scheduledTime: time.format(new Date(item.scheduledAt)),
+  })) : agenda
     .filter(item => item.period === 'TODAY')
     .map(item => {
       const owner = opportunities.find(o => o.id === item.opportunityId);
@@ -61,7 +66,7 @@ export function DashboardPage() {
       };
     });
 
-  const dashboardSummary = {
+  const dashboardSummary = dashboard?.summary ?? {
     openOpportunities: open.length,
     pendingFollowUps: agenda.filter(item => item.status === 'PENDING').length,
     overdueFollowUps: agenda.filter(item => item.period === 'OVERDUE').length,
@@ -72,7 +77,7 @@ export function DashboardPage() {
     <section className="dashboard">
       <PageHeader
         title="Dashboard"
-        description="Datos de demostración · Día comercial UTC · Horas locales"
+        description="Día comercial UTC · Horas locales"
       />
 
       {/*

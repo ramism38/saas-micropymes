@@ -12,13 +12,13 @@ interface Props {
 }
 
 export function ScheduleDrawer({ item, options, onClose }: Props) {
-  const { saveFollowUp } = useOpportunities();
+  const { saveFollowUp, members, busy } = useOpportunities();
   const [error, setError] = useState('');
 
   return (
     <Drawer title={item ? 'Editar seguimiento' : 'Nuevo seguimiento'}
-      description="Los cambios se conservan hasta recargar la página." onClose={onClose}>
-      <form className="agenda-form" onSubmit={event => {
+      description="Elige una oportunidad abierta y la hora del contacto." onClose={onClose}>
+      <form className="agenda-form" onSubmit={async event => {
         event.preventDefault();
         const fields = new FormData(event.currentTarget);
         const date = String(fields.get('date'));
@@ -29,8 +29,9 @@ export function ScheduleDrawer({ item, options, onClose }: Props) {
           return;
         }
         const type = String(fields.get('type')) as FollowUp['type'];
-        const saved = saveFollowUp({
+        const saved = await saveFollowUp({
           type,
+          assignedToMemberId: String(fields.get('member') ?? '') || undefined,
           opportunityId: item?.opportunityId ?? String(fields.get('opportunity')),
           scheduledAt: instant.toISOString(),
           notes: String(fields.get('notes')).trim(),
@@ -55,13 +56,21 @@ export function ScheduleDrawer({ item, options, onClose }: Props) {
           <input type="datetime-local" name="date" required
             defaultValue={item && localInput(item.scheduledAt)} />
         </label>
+        {members && <label>Responsable
+          <select name="member" defaultValue={item?.assignedToMemberId ?? ''}>
+            <option value="">Sin asignar</option>
+            {members.map(m => <option key={m.id} value={m.id}>
+              {m.firstName} {m.lastName} · {m.email}
+            </option>)}
+          </select>
+        </label>}
         <label>Notas
           <textarea name="notes" rows={4} defaultValue={item?.notes} />
         </label>
         {error && <p role="alert">{error}</p>}
         <div className="agenda-actions">
           <Button variant="secondary" onClick={onClose}>Volver</Button>
-          <Button type="submit">Guardar seguimiento</Button>
+          <Button type="submit" disabled={busy}>Guardar seguimiento</Button>
         </div>
       </form>
     </Drawer>

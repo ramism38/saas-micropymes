@@ -21,7 +21,7 @@ export function Agenda({ opportunityId }: { opportunityId?: string }) {
   const [filter, setFilter] = useState('ALL');
   const [editor, setEditor] = useState<FollowUp | 'new' | null>(null);
   const [cancel, setCancel] = useState<FollowUp | null>(null);
-  const options = opportunities.filter(o => isOpportunityOpen(o.status)
+  const options = opportunities.filter(o => !o.archived && isOpportunityOpen(o.status)
     && (!opportunityId || o.id === opportunityId));
   const items = useAgenda().filter(item =>
     (!opportunityId || item.opportunityId === opportunityId)
@@ -36,7 +36,7 @@ export function Agenda({ opportunityId }: { opportunityId?: string }) {
         <header className="agenda-row"><h2>Seguimientos</h2>{create}</header>
       ) : (
         <PageHeader title="Seguimientos" actions={create}
-          description="Agenda de demostración. Al recargar se perderán los cambios." />
+          description="Organiza los contactos comerciales de tu organización." />
       )}
       <div className="agenda-row">
         <label>Mostrar{' '}
@@ -60,6 +60,7 @@ export function Agenda({ opportunityId }: { opportunityId?: string }) {
               {!opportunityId && <Link to={`/opportunities/${item.opportunityId}`}>
                 {owner?.title}
               </Link>}
+              {item.assignedToName && <span>Responsable · {item.assignedToName}</span>}
               {item.notes && <p>{item.notes}</p>}
               <span className={item.period === 'OVERDUE' ? 'agenda-overdue' : undefined}>
                 {periods[item.period]}
@@ -68,7 +69,7 @@ export function Agenda({ opportunityId }: { opportunityId?: string }) {
             </div>
             {item.status === 'PENDING' && (
               <div className="agenda-actions">
-                {owner && isOpportunityOpen(owner.status) && <>
+                {owner && !owner.archived && isOpportunityOpen(owner.status) && <>
                   <Button onClick={() => finishFollowUp(item.id, 'complete')}>Completar</Button>
                   <Button variant="secondary" onClick={() => setEditor(item)}>Editar</Button>
                 </>}

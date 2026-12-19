@@ -1,3 +1,4 @@
+import { formatAmount } from '../formatAmount';
 
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
@@ -14,29 +15,6 @@ import {
   OPPORTUNITY_PRIORITY_LABELS,
   OPPORTUNITY_STATUS_LABELS,
 } from '../constants/opportunity.constants';
-
-/**
- * ============================================================
- * FORMATEADOR DE IMPORTES
- * ============================================================
- *
- * Utilizamos Intl.NumberFormat para mostrar correctamente
- * las cantidades económicas.
- *
- * Por ejemplo:
- *
- * 2500    -> 2500,00 €
- * 2500.50 -> 2500,50 €
- *
- * Lo declaramos fuera del componente para no crear
- * una nueva instancia en cada renderizado.
- */
-const euroFormatter = new Intl.NumberFormat('es-ES', {
-  style: 'currency',
-  currency: 'EUR',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
 
 /**
  * ============================================================
@@ -378,11 +356,7 @@ export function OpportunityTable({
                       COLUMNA: VALOR ESTIMADO
                      --------------------------------------- */}
                   <td className="opportunities-table__amount">
-                    {opportunity.estimatedValue === undefined
-                      ? 'Sin valorar'
-                      : euroFormatter.format(
-                          opportunity.estimatedValue,
-                        )}
+                    {formatAmount(opportunity)}
                   </td>
 
                   {/* ---------------------------------------

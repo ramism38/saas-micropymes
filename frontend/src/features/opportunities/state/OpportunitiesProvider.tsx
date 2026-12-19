@@ -169,7 +169,7 @@ export function OpportunitiesProvider({
        * temporales del cliente.
        */
       const registrationResult =
-        registerNewOpportunityForCustomer(customerId);
+        registerNewOpportunityForCustomer!(customerId);
 
       if (registrationResult === 'not-found') {
         return {
@@ -452,7 +452,7 @@ export function OpportunitiesProvider({
          *
          * Si detecta una incoherencia, detenemos la operación.
          */
-        const adjustmentResult = adjustOpenOpportunityCount(
+        const adjustmentResult = adjustOpenOpportunityCount!(
           opportunity.customerId,
           change,
         );

@@ -7,30 +7,33 @@ import { useOpportunities } from '../opportunities/state/useOpportunities';
 import { activityLabels, manualTypes } from './history';
 
 export function ActivityPanel({ opportunity }: { opportunity: OpportunityListItem }) {
-  const { activities, addActivity } = useOpportunities();
+  const [error, setError] = useState(false);
+  const { activities, addActivity, busy } = useOpportunities();
   const [editing, setEditing] = useState(false);
   const items = activities.filter(a => a.opportunityId === opportunity.id);
   return (
     <section className="agenda" aria-label="Actividades">
       <header className="agenda-row">
         <h2>Actividades</h2>
-        {isOpportunityOpen(opportunity.status) &&
+        {!opportunity.archived && isOpportunityOpen(opportunity.status) &&
           <Button variant="secondary" onClick={() => setEditing(true)}>Registrar actividad</Button>}
       </header>
       {!items.length && <p>Todavía no hay actividad en esta sesión.</p>}
       {items.map(item => (
         <article className="agenda-card agenda-info" key={item.id}>
           <strong>{activityLabels[item.type]}</strong>
+          {item.actorName && <span>{item.actorName}</span>}
           <time dateTime={item.occurredAt}>{new Date(item.occurredAt).toLocaleString('es')}</time>
           {item.description && <p>{item.description}</p>}
         </article>
       ))}
       {editing && <Drawer title="Registrar actividad" onClose={() => setEditing(false)}>
-        <form className="agenda-form" onSubmit={event => {
+        <form className="agenda-form" onSubmit={async event => {
           event.preventDefault();
           const fields = new FormData(event.currentTarget);
-          if (addActivity(opportunity.id, fields.get('type') as keyof typeof manualTypes,
+          if (await addActivity(opportunity.id, fields.get('type') as keyof typeof manualTypes,
             String(fields.get('description')))) setEditing(false);
+          else setError(true);
         }}>
           <label>Tipo de actividad
             <select name="type">
@@ -39,7 +42,8 @@ export function ActivityPanel({ opportunity }: { opportunity: OpportunityListIte
             </select>
           </label>
           <label>Descripción<textarea rows={4} name="description" /></label>
-          <Button type="submit">Guardar actividad</Button>
+          {error && <p role="alert">No se pudo registrar la actividad.</p>}
+          <Button type="submit" disabled={busy}>Guardar actividad</Button>
         </form>
       </Drawer>}
     </section>

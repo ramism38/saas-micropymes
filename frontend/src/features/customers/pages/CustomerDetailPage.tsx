@@ -90,19 +90,18 @@ export function CustomerDetailPage() {
    * Reutilizamos CustomerFormDrawer y delegamos la
    * actualización en CustomersProvider.
    */
-  function handleSaveChanges(data: CustomerFormData) {
+  async function handleSaveChanges(data: CustomerFormData) {
     if (!customerId || !customer || customer.archived) {
       return;
     }
 
-    updateCustomer(customerId, data);
+    await updateCustomer(customerId, data);
 
     setIsEditDrawerOpen(false);
     setError(null);
 
     setFeedback(
-      'Cambios guardados temporalmente. ' +
-      'Todavía no se han enviado al servidor.',
+      'Cambios guardados.',
     );
   }
 
@@ -117,12 +116,12 @@ export function CustomerDetailPage() {
    * porque no debemos depender únicamente del estado
    * disabled del botón de la interfaz.
    */
-  function handleConfirmArchive() {
+  async function handleConfirmArchive() {
     if (!customerId) {
       return;
     }
 
-    const result = archiveCustomer(customerId);
+    const result = await archiveCustomer(customerId);
 
     // Cerramos siempre el diálogo al terminar el intento.
     setIsArchiveDialogOpen(false);
@@ -130,8 +129,7 @@ export function CustomerDetailPage() {
     if (result === 'archived') {
       setError(null);
       setFeedback(
-        'Cliente archivado temporalmente. ' +
-        'Puedes restaurarlo cuando quieras.',
+        'Cliente archivado.',
       );
       return;
     }
@@ -170,18 +168,18 @@ export function CustomerDetailPage() {
    *
    * No pedimos confirmación porque no es una acción destructiva.
    */
-  function handleRestore() {
+  async function handleRestore() {
     if (!customerId) {
       return;
     }
 
-    const result = restoreCustomer(customerId);
+    const result = await restoreCustomer(customerId);
 
+    if (result === 'error') return;
     if (result === 'restored') {
       setError(null);
       setFeedback(
-        'Cliente restaurado temporalmente. ' +
-        'Ya puedes volver a editarlo.',
+        'Cliente restaurado.',
       );
       return;
     }
@@ -201,7 +199,7 @@ export function CustomerDetailPage() {
    * ==========================================================
    *
    * Puede ocurrir cuando se introduce un identificador
-   * incorrecto o se recarga una ficha creada temporalmente.
+   * incorrecto o se utiliza una ficha de otra organización.
    */
   if (!customer) {
     return (
@@ -226,7 +224,7 @@ export function CustomerDetailPage() {
    * Preferimos el nombre de la empresa cuando existe.
    *
    * También calculamos si se puede archivar usando
-   * el contador temporal de oportunidades abiertas.
+   * el contador de oportunidades abiertas.
    */
   const displayName = customer.companyName ?? customer.name;
 
@@ -440,8 +438,7 @@ export function CustomerDetailPage() {
           </p>
 
           <p className="customer-detail__hint">
-            Estos contadores son datos de prueba.
-            En la Fase 6 utilizaremos información real.
+            El total incluye las archivadas. Las abiertas excluyen las archivadas, ganadas y perdidas.
           </p>
         </article>
       </div>

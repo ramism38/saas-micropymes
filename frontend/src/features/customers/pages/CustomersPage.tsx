@@ -81,8 +81,8 @@ export function CustomersPage() {
    * CustomerFormDrawer ya se encarga de validar los datos
    * antes de ejecutar esta función.
    */
-  function handleCreateCustomer(data: CustomerFormData) {
-    const newCustomer = createCustomer(data);
+  async function handleCreateCustomer(data: CustomerFormData) {
+    const newCustomer = await createCustomer(data);
 
     /**
      * Limpiamos la búsqueda y mostramos activos.
@@ -100,8 +100,7 @@ export function CustomersPage() {
       newCustomer.companyName ?? newCustomer.name;
 
     setFeedback(
-      `Cliente "${displayName}" creado temporalmente. ` +
-      'Los cambios todavía no se guardan en el servidor.'
+      `Cliente "${displayName}" creado.`
     );
   }
 

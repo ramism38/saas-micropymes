@@ -75,7 +75,7 @@ export function OpportunitiesPage() {
 
   /** Estado compartido de oportunidades. */
   const {
-    opportunities,
+    opportunities: allOpportunities,
     createOpportunity,
   } = useOpportunities();
 
@@ -85,6 +85,10 @@ export function OpportunitiesPage() {
    * No pertenecen al proveedor porque solo afectan
    * a la presentación de este listado.
    */
+  const [archived, setArchived] = useState(false);
+  const opportunities = useMemo(() =>
+    allOpportunities.filter(o => Boolean(o.archived) === archived),
+  [allOpportunities, archived]);
   const [searchQuery, setSearchQuery] = useState('');
 
   const [statusFilter, setStatusFilter] =
@@ -142,7 +146,7 @@ export function OpportunitiesPage() {
 
       open: opportunities.filter(
         (opportunity) =>
-          isOpportunityOpen(opportunity.status),
+          !opportunity.archived && isOpportunityOpen(opportunity.status),
       ).length,
 
       won: opportunities.filter(
@@ -169,13 +173,13 @@ export function OpportunitiesPage() {
    * Si la operación tiene éxito, cerramos el drawer
    * y limpiamos los filtros para mostrar el resultado.
    */
-  function handleCreateOpportunity(
+  async function handleCreateOpportunity(
     data: OpportunityFormData,
-  ): CreateOpportunityResult {
-    const result = createOpportunity(data);
+  ): Promise<CreateOpportunityResult> {
+    const result = await createOpportunity(data);
 
     if (result.ok) {
-      // Mostramos todos los resultados.
+      setArchived(false);
       setSearchQuery('');
       setStatusFilter('ALL');
       setPriorityFilter('ALL');
@@ -183,11 +187,10 @@ export function OpportunitiesPage() {
       // Cerramos el formulario.
       setIsCreateDrawerOpen(false);
 
-      // Mostramos confirmación de creación temporal.
+      // Mostramos confirmación de creación.
       setFeedback(
         `Oportunidad "${result.opportunity.title}" creada ` +
-        'temporalmente. La prioridad está pendiente ' +
-        'de cálculo por el backend.',
+        'correctamente.',
       );
     }
 
@@ -340,7 +343,7 @@ export function OpportunitiesPage() {
         }
       />
 
-      {/* Confirmación de creación temporal. */}
+      {/* Confirmación de creación. */}
       {feedback && (
         <div
           className="opportunities-page__feedback"
@@ -379,6 +382,10 @@ export function OpportunitiesPage() {
        * BÚSQUEDA Y FILTROS
        * ========================================================
        */}
+      <label>
+        <input type="checkbox" checked={archived} onChange={event => setArchived(event.target.checked)} />
+        {' '}Ver solo archivadas
+      </label>
       <div className="opportunities-page__toolbar">
         {/* BÚSQUEDA */}
         <div className="opportunities-page__field opportunities-page__field--search">

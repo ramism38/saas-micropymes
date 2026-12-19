@@ -1,3 +1,4 @@
+import type { CommercialData } from '../../commercial/loadCommercial';
 import type { Activity, manualTypes } from '../../activities/history';
 import type { Quote, Draft, QuoteAction } from '../../quotes/quotes';
 import type { FollowUp, Schedule } from '../../follow-ups/agenda';
@@ -81,7 +82,8 @@ export type ChangeOpportunityStatusResult =
         | 'customer-not-found'
         | 'customer-archived'
         | 'invalid-status'
-        | 'invalid-count';
+        | 'invalid-count'
+        | 'error';
     };
 
 /**
@@ -95,25 +97,30 @@ export type ChangeOpportunityStatusResult =
 export interface OpportunitiesContextValue {
   /** Colección actual de oportunidades. */
   opportunities: OpportunityListItem[];
+  dashboard?: CommercialData['dashboard'];
+  members?: CommercialData['members'];
+  busy?: boolean;
+  defaultCurrency?: string;
+  setArchived?: (id: string, archived: boolean) => Promise<boolean>;
   activities: Activity[];
-  addActivity: (id: string, type: keyof typeof manualTypes, description: string) => boolean;
+  addActivity: (id: string, type: keyof typeof manualTypes, description: string) => boolean | Promise<boolean>;
   quotes: Quote[];
-  saveDraft: (opportunityId: string, data: Draft, id?: string) => boolean;
-  changeQuote: (id: string, action: QuoteAction) => boolean;
+  saveDraft: (opportunityId: string, data: Draft, id?: string) => boolean | Promise<boolean>;
+  changeQuote: (id: string, action: QuoteAction) => boolean | Promise<boolean>;
   followUps: FollowUp[];
-  saveFollowUp: (data: Schedule, id?: string) => boolean;
-  finishFollowUp: (id: string, action: 'complete' | 'cancel') => void;
+  saveFollowUp: (data: Schedule, id?: string) => boolean | Promise<boolean>;
+  finishFollowUp: (id: string, action: 'complete' | 'cancel') => void | Promise<boolean>;
 
   /** Crea una oportunidad nueva. */
   createOpportunity: (
     data: OpportunityFormData,
-  ) => CreateOpportunityResult;
+  ) => CreateOpportunityResult | Promise<CreateOpportunityResult>;
 
   /** Edita los campos comerciales permitidos. */
   updateOpportunity: (
     id: string,
     data: OpportunityEditData,
-  ) => UpdateOpportunityResult;
+  ) => UpdateOpportunityResult | Promise<UpdateOpportunityResult>;
 
   /**
    * Cambia el estado comercial.
@@ -124,7 +131,7 @@ export interface OpportunitiesContextValue {
   changeOpportunityStatus: (
     id: string,
     status: OpportunityStatus,
-  ) => ChangeOpportunityStatusResult;
+  ) => ChangeOpportunityStatusResult | Promise<ChangeOpportunityStatusResult>;
 }
 
 /**

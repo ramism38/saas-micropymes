@@ -35,6 +35,8 @@ export type OpportunityPriority =
  * evitando duplicar el nombre o la empresa del cliente.
  */
 export interface OpportunityListItem {
+  archived?: boolean;
+  currency?: string;
   /** Identificador de la oportunidad. */
   id: string;
 

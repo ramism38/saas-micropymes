@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../api/client';
 
 import { useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -21,7 +22,7 @@ import '../CustomerForm.css';
 interface CustomerFormDrawerProps {
   mode?: 'create' | 'edit';
   initialValues?: CustomerFormData;
-  onSave: (data: CustomerFormData) => void;
+  onSave: (data: CustomerFormData) => Promise<void>;
   onClose: () => void;
 }
 
@@ -165,8 +166,12 @@ export function CustomerFormDrawer({
    * preventDefault impide que el navegador recargue la página.
    * React será quien gestione el proceso.
    */
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [formError, setFormError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
 
     const nextErrors = validateCustomer(values);
     setErrors(nextErrors);
@@ -196,7 +201,14 @@ export function CustomerFormDrawer({
       notes: values.notes.trim() || undefined,
     };
 
-    onSave(customerData);
+    setSaving(true);
+    try {
+      await onSave(customerData);
+    } catch (cause) {
+      setFormError(errorMessage(cause));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -344,7 +356,8 @@ export function CustomerFormDrawer({
             Cancelar
           </Button>
 
-          <Button type="submit">
+          {formError && <p role="alert">{formError}</p>}
+          <Button type="submit" disabled={saving}>
             {isEditing ? 'Guardar cambios' : 'Crear cliente'}
           </Button>
         </div>

@@ -1,3 +1,5 @@
+import { useOpportunities } from '../state/useOpportunities';
+import { errorMessage } from '../../../api/client';
 
 import { useId, useState } from 'react';
 
@@ -56,7 +58,7 @@ interface OpportunityEditDrawerProps {
 
   onSave: (
     data: OpportunityEditData,
-  ) => UpdateOpportunityResult;
+  ) => Promise<UpdateOpportunityResult>;
 
   onClose: () => void;
 }
@@ -105,6 +107,7 @@ export function OpportunityEditDrawer({
   );
 
   /** Mensajes de validación. */
+  const { defaultCurrency } = useOpportunities();
   const [errors, setErrors] = useState<EditFormErrors>({});
 
   /** Error general devuelto desde el proveedor. */
@@ -156,8 +159,11 @@ export function OpportunityEditDrawer({
    *
    * Comprobamos los datos antes de llamar al proveedor.
    */
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
 
     const nextErrors: EditFormErrors = {};
 
@@ -209,6 +215,9 @@ export function OpportunityEditDrawer({
       }
     }
 
+    if (opportunity.estimatedValue !== undefined && estimatedValue === undefined) {
+      nextErrors.estimatedValue ??= 'El servidor no permite borrar un importe ya registrado.';
+    }
     // Mostramos los errores de validación detectados.
     setErrors(nextErrors);
 
@@ -237,7 +246,16 @@ export function OpportunityEditDrawer({
       estimatedValue,
     };
 
-    const result = onSave(editData);
+    let result;
+    setSaving(true);
+    try {
+      result = await onSave(editData);
+    } catch (cause) {
+      setFormError(errorMessage(cause));
+      return;
+    } finally {
+      setSaving(false);
+    }
 
     /**
      * Si se ha guardado correctamente, el componente padre
@@ -368,7 +386,7 @@ export function OpportunityEditDrawer({
           {/* VALOR ESTIMADO */}
           <div className="opportunity-form__field">
             <label htmlFor={amountId}>
-              Valor estimado (€)
+              Valor estimado ({opportunity.currency ?? defaultCurrency ?? 'EUR'})
             </label>
 
             <input
@@ -424,7 +442,7 @@ export function OpportunityEditDrawer({
             Cancelar
           </Button>
 
-          <Button type="submit">
+          <Button type="submit" disabled={saving}>
             Guardar cambios
           </Button>
         </div>
