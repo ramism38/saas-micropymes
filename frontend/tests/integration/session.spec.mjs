@@ -33,3 +33,55 @@ test('la sesión exige CSRF y se invalida al salir', async ({ page }) => {
   await button(page, 'Iniciar sesión').click();
   await expect(page).toHaveURL(/\/dashboard$/);
 });
+
+test('aislamiento, administración de miembros y cambio de organización', async ({ page, browser }) => {
+  await register(page, 'Empresa A');
+  const id = await page.getByLabel('Organización activa').inputValue();
+  const path = '/api/v1/organizations/' + id;
+  const other = await browser.newPage({ baseURL: 'http://127.0.0.1:5174' });
+  const guest = await register(other, 'Empresa B');
+  expect((await other.request.get(path + '/members')).status()).toBe(404);
+
+  await page.getByRole('link', { name: 'Organización', exact: true }).click();
+  await expect(page.getByText('Debe quedar al menos un propietario.')).toBeVisible();
+  await expect(button(page, 'Desactivar')).toHaveCount(0);
+  await page.getByLabel('Nombre de la organización').fill('Empresa A actualizada');
+  await button(page, 'Guardar organización').click();
+  await expect(page.getByLabel('Organización activa')).toContainText('Empresa A actualizada');
+  await page.getByLabel('Correo de una cuenta existente').fill(guest.email);
+  await button(page, 'Añadir miembro').click();
+  const row = page.locator('article').filter({ hasText: guest.email });
+  await expect(row).toContainText('Miembro');
+
+  await other.goto('/organization');
+  await other.getByLabel('Organización activa').selectOption(id);
+  await expect(other.getByText('Empresa A actualizada · Miembro')).toBeVisible();
+  await expect(button(other, 'Añadir miembro')).toHaveCount(0);
+  await other.reload();
+  await expect(other.getByLabel('Organización activa')).toHaveValue(id);
+  // Con CSRF válido, el servidor debe seguir rechazando una escritura de MEMBER.
+  const status = await other.evaluate(async path => {
+    await fetch('/api/v1/auth/csrf');
+    const token = document.cookie.split('; ').find(c => c.startsWith('XSRF-TOKEN=')).split('=')[1];
+    const response = await fetch(path, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': token },
+      body: JSON.stringify({ name: 'Cambio no autorizado' }),
+    });
+    return [response.status, (await response.json()).code];
+  }, path);
+  expect(status).toEqual([403, 'OWNER_PERMISSION_REQUIRED']);
+
+  await row.getByRole('button', { name: 'Hacer propietario' }).click();
+  await button(page, 'Confirmar').click();
+  await expect(row).toContainText('Propietario');
+  await row.getByRole('button', { name: 'Cambiar a miembro' }).click();
+  await button(page, 'Confirmar').click();
+  await expect(row).toContainText('Miembro');
+  await row.getByRole('button', { name: 'Desactivar' }).click();
+  await button(page, 'Confirmar').click();
+  await expect(page.getByText('Debe quedar al menos un propietario.')).toBeVisible();
+  await expect(row).toHaveCount(0);
+  expect((await other.request.get(path)).status()).toBe(404);
+  await other.close();
+});
