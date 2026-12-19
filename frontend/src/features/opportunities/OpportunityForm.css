@@ -1,0 +1,203 @@
+
+/**
+ * ============================================================
+ * OPPORTUNITY FORM
+ * ============================================================
+ *
+ * Estilos exclusivos del formulario de oportunidades.
+ *
+ * El panel lateral exterior lo controla Drawer.
+ * Este archivo solamente diseña su contenido.
+ */
+
+.opportunity-form {
+  display: flex;
+  flex-direction: column;
+
+  min-height: 100%;
+}
+
+/* Área de campos del formulario. */
+.opportunity-form__fields {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--space-5);
+  padding: var(--space-6);
+}
+
+/* Agrupación de etiqueta, control y posible error. */
+.opportunity-form__field {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--space-2);
+}
+
+/* Etiquetas de los controles. */
+.opportunity-form__field label {
+  color: var(--color-text);
+
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+/* Estilos comunes de inputs, selects y textarea. */
+.opportunity-form__field input,
+.opportunity-form__field select,
+.opportunity-form__field textarea {
+  width: 100%;
+  min-height: var(--control-height);
+
+  padding: var(--space-3);
+
+  color: var(--color-text);
+  background: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+/* El campo descripción puede ampliarse verticalmente. */
+.opportunity-form__field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+/* Tratamiento del texto orientativo de los controles. */
+.opportunity-form__field input::placeholder,
+.opportunity-form__field textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Foco visible en los controles interactivos. */
+.opportunity-form__field input:focus-visible,
+.opportunity-form__field select:focus-visible,
+.opportunity-form__field textarea:focus-visible {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary-soft);
+  outline-offset: 1px;
+}
+
+/* Campos que no superaron la validación. */
+.opportunity-form__field [aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+/* Mensajes individuales de error. */
+.opportunity-form__error,
+.opportunity-form__general-error {
+  color: var(--color-danger);
+
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+/* Mensajes informativos situados debajo de un campo. */
+.opportunity-form__hint {
+  margin: 0;
+
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+}
+
+/**
+ * Bloque informativo del estado y prioridad.
+ *
+ * Se diferencia de los campos editables porque
+ * el usuario no puede modificar esos valores.
+ */
+.opportunity-form__info {
+  padding: var(--space-4);
+
+  background: var(--color-surface-secondary);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.opportunity-form__info strong {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.opportunity-form__info p {
+  margin: var(--space-2) 0 0;
+
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+}
+
+/* Error general separado del resto del formulario. */
+.opportunity-form__general-error {
+  margin: 0;
+  padding: var(--space-3);
+
+  background: var(--color-danger-soft);
+  border-radius: var(--radius-sm);
+}
+
+/**
+ * Footer con los botones Cancelar y Crear.
+ *
+ * margin-top: auto lo mantiene al final del contenido
+ * cuando el formulario tiene pocos campos.
+ */
+.opportunity-form__footer {
+  display: flex;
+  justify-content: flex-end;
+
+  gap: var(--space-3);
+  margin-top: auto;
+  padding: var(--space-5) var(--space-6);
+
+  background: var(--color-surface);
+
+  border-top: 1px solid var(--color-border);
+}
+
+/* Ajustes para pantallas pequeñas. */
+@media (max-width: 639px) {
+  .opportunity-form__fields {
+    padding: var(--space-4);
+  }
+
+  .opportunity-form__footer {
+    padding: var(--space-4);
+  }
+}
+
+
+/**
+ * ============================================================
+ * CAMPO DE SOLO LECTURA
+ * ============================================================
+ *
+ * Utilizado en la edición de oportunidades para mostrar
+ * el cliente asociado sin permitir su modificación.
+ *
+ * Tiene una apariencia similar a los controles del formulario,
+ * pero con fondo secundario para distinguirlo visualmente.
+ */
+.opportunity-form__readonly {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-height: var(--control-height);
+
+  padding: var(--space-3);
+
+  color: var(--color-text-secondary);
+  background: var(--color-surface-secondary);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+
+  font-size: var(--font-size-sm);
+}

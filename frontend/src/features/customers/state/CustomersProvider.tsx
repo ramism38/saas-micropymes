@@ -16,10 +16,16 @@ import type {
 
 import { CustomersContext } from './CustomersContext';
 
+
+
 import type {
   ArchiveCustomerResult,
   RestoreCustomerResult,
+  RegisterOpportunityResult,
+  AdjustOpenOpportunityCountResult,
 } from './CustomersContext';
+
+
 
 /** Componentes que estarán dentro del proveedor. */
 interface CustomersProviderProps {
@@ -220,32 +226,203 @@ export function CustomersProvider({
     [customers],
   );
 
-  /**
-   * ==========================================================
-   * VALOR COMPARTIDO
-   * ==========================================================
-   *
-   * Las páginas reciben el mismo estado y operaciones.
-   *
-   * useMemo evita crear un nuevo objeto mientras
-   * ninguna de sus dependencias haya cambiado.
-   */
-  const contextValue = useMemo(
-    () => ({
-      customers,
-      createCustomer,
-      updateCustomer,
-      archiveCustomer,
-      restoreCustomer,
-    }),
-    [
-      customers,
-      createCustomer,
-      updateCustomer,
-      archiveCustomer,
-      restoreCustomer,
-    ],
-  );
+
+/**
+ * ==========================================================
+ * REGISTRAR UNA OPORTUNIDAD NUEVA
+ * ==========================================================
+ *
+ * Operación de coordinación temporal entre Clientes
+ * y Oportunidades.
+ *
+ * Comprueba:
+ * 1. Que el cliente exista.
+ * 2. Que no esté archivado.
+ *
+ * Si cumple ambas condiciones, aumenta:
+ * - el total de oportunidades;
+ * - las oportunidades abiertas.
+ *
+ * Todas las oportunidades nuevas comienzan en NEW,
+ * por lo que inicialmente siempre cuentan como abiertas.
+ *
+ * IMPORTANTE:
+ * Esta solución sirve para nuestros mocks en memoria.
+ * En la Fase 6 los datos se sincronizarán con Spring Boot.
+ */
+const registerNewOpportunityForCustomer = useCallback(
+  (customerId: string): RegisterOpportunityResult => {
+    const customer = customers.find(
+      (item) => item.id === customerId,
+    );
+
+    if (!customer) {
+      return 'not-found';
+    }
+
+    if (customer.archived) {
+      return 'archived';
+    }
+
+    /**
+     * Actualizamos los contadores sin modificar el resto
+     * de la información del cliente.
+     *
+     * Repetimos la condición de activo dentro de setState
+     * como protección adicional del estado temporal.
+     */
+    setCustomers((current) =>
+      current.map((item) => {
+        if (item.id !== customerId || item.archived) {
+          return item;
+        }
+
+        return {
+          ...item,
+          opportunityCount: item.opportunityCount + 1,
+          openOpportunityCount: item.openOpportunityCount + 1,
+        };
+      }),
+    );
+
+    return 'registered';
+  },
+  [customers],
+);
+
+
+/**
+ * ==========================================================
+ * AJUSTAR OPORTUNIDADES ABIERTAS
+ * ==========================================================
+ *
+ * Se ejecuta cuando una oportunidad cambia entre:
+ *
+ * ABIERTA:
+ * NEW, CONTACTED, PROPOSAL_SENT, NEGOTIATION.
+ *
+ * CERRADA:
+ * WON, LOST.
+ *
+ * Si pasa de abierta a cerrada:
+ * change = -1
+ *
+ * Si pasa de cerrada a abierta:
+ * change = 1
+ *
+ * No modificamos opportunityCount porque la oportunidad
+ * sigue existiendo, independientemente de su estado.
+ */
+const adjustOpenOpportunityCount = useCallback(
+  (
+    customerId: string,
+    change: -1 | 1,
+  ): AdjustOpenOpportunityCountResult => {
+    // Buscamos el cliente asociado.
+    const customer = customers.find(
+      (item) => item.id === customerId,
+    );
+
+    if (!customer) {
+      return 'not-found';
+    }
+
+    /**
+     * Durante esta fase tratamos los clientes archivados
+     * como registros de consulta, no editables.
+     *
+     * Si queremos reabrir una oportunidad histórica
+     * de un cliente archivado, primero habrá que restaurarlo.
+     */
+    if (customer.archived) {
+      return 'archived';
+    }
+
+    // Calculamos cómo quedaría el contador.
+    const nextOpenCount =
+      customer.openOpportunityCount + change;
+
+    /**
+     * Comprobamos dos reglas:
+     *
+     * 1. El número de abiertas nunca puede ser negativo.
+     * 2. Nunca puede superar el número total.
+     *
+     * Devolver invalid-count ayuda a detectar incoherencias
+     * en nuestros datos temporales.
+     */
+    if (
+      nextOpenCount < 0 ||
+      nextOpenCount > customer.opportunityCount
+    ) {
+      return 'invalid-count';
+    }
+
+    /**
+     * Actualizamos el cliente de forma inmutable.
+     *
+     * Repetimos las condiciones esenciales dentro del
+     * actualizador para no aplicar un contador inválido
+     * si el estado local hubiera cambiado.
+     */
+    setCustomers((current) =>
+      current.map((item) => {
+        if (item.id !== customerId || item.archived) {
+          return item;
+        }
+
+        const updatedCount =
+          item.openOpportunityCount + change;
+
+        if (
+          updatedCount < 0 ||
+          updatedCount > item.opportunityCount
+        ) {
+          return item;
+        }
+
+        return {
+          ...item,
+          openOpportunityCount: updatedCount,
+        };
+      }),
+    );
+
+    return 'updated';
+  },
+  [customers],
+);
+
+
+/**
+ * Compartimos las operaciones de Clientes.
+ *
+ * La nueva función de ajuste podrá ser utilizada desde
+ * OpportunitiesProvider sin que tengamos que modificar
+ * directamente el estado privado de CustomersProvider.
+ */
+const contextValue = useMemo(
+  () => ({
+    customers,
+    createCustomer,
+    updateCustomer,
+    archiveCustomer,
+    restoreCustomer,
+    registerNewOpportunityForCustomer,
+    adjustOpenOpportunityCount,
+  }),
+  [
+    customers,
+    createCustomer,
+    updateCustomer,
+    archiveCustomer,
+    restoreCustomer,
+    registerNewOpportunityForCustomer,
+    adjustOpenOpportunityCount,
+  ],
+);
+
+
 
   return (
     <CustomersContext.Provider value={contextValue}>

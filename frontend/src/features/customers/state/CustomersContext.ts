@@ -34,6 +34,27 @@ export type RestoreCustomerResult =
   | 'not-found'
   | 'already-active';
 
+
+/**
+ * ============================================================
+ * RESULTADO DE ACTUALIZAR OPORTUNIDADES ABIERTAS
+ * ============================================================
+ *
+ * Esta operación se utilizará cuando una oportunidad:
+ *
+ * - Pase de abierta a ganada/perdida.
+ * - Pase de ganada/perdida a abierta.
+ *
+ * Solamente modificará openOpportunityCount.
+ * El total de oportunidades no cambia.
+ */
+export type AdjustOpenOpportunityCountResult =
+  | 'updated'
+  | 'not-found'
+  | 'archived'
+  | 'invalid-count';
+
+
 /**
  * ============================================================
  * CONTRATO DEL CONTEXTO
@@ -73,7 +94,52 @@ export interface CustomersContextValue {
   restoreCustomer: (
     id: string,
   ) => RestoreCustomerResult;
+
+
+/**
+ * Registra que se ha creado una oportunidad abierta
+ * asociada al cliente.
+ *
+ * Aumenta:
+ * - opportunityCount;
+ * - openOpportunityCount.
+ *
+ * Es una operación temporal de sincronización de mocks.
+ */
+registerNewOpportunityForCustomer: (
+  customerId: string,
+) => RegisterOpportunityResult;
+
+
+/**
+ * Ajusta el número de oportunidades abiertas.
+ *
+ * change = 1  -> incrementa una oportunidad abierta.
+ * change = -1 -> reduce una oportunidad abierta.
+ *
+ * Devuelve un resultado que indica si la operación
+ * se ha podido realizar.
+ */
+adjustOpenOpportunityCount: (
+  customerId: string,
+  change: -1 | 1,
+) => AdjustOpenOpportunityCountResult;
+
+
 }
+
+
+/**
+ * Resultado de asociar una nueva oportunidad a un cliente.
+ *
+ * El registro solo es válido si el cliente existe
+ * y continúa activo.
+ */
+export type RegisterOpportunityResult =
+  | 'registered'
+  | 'not-found'
+  | 'archived';
+
 
 /**
  * Contexto compartido de Clientes.
@@ -84,3 +150,5 @@ export interface CustomersContextValue {
 export const CustomersContext = createContext<
   CustomersContextValue | undefined
 >(undefined);
+
+

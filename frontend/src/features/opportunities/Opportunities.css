@@ -1,0 +1,480 @@
+
+/**
+ * ============================================================
+ * OPPORTUNITIES - ESTILOS DEL MÓDULO
+ * ============================================================
+ *
+ * Contiene los estilos de:
+ *
+ * - Resumen de oportunidades.
+ * - Buscador y filtros.
+ * - Tabla comercial.
+ * - Badges de estado y prioridad.
+ * - Estados vacíos.
+ * - Adaptación a pantallas pequeñas.
+ *
+ * Utilizamos exclusivamente colores semánticos del
+ * Design System, manteniendo light/dark mode.
+ */
+
+.opportunities-page {
+  min-width: 0;
+}
+
+/**
+ * ============================================================
+ * RESUMEN GENERAL
+ * ============================================================
+ */
+
+.opportunities-page__summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.opportunities-page__summary-item {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--space-2);
+  padding: var(--space-5);
+
+  background: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.opportunities-page__summary-item strong {
+  color: var(--color-text);
+
+  font-size: var(--font-size-2xl);
+  line-height: 1.2;
+}
+
+.opportunities-page__summary-item span {
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-sm);
+}
+
+/**
+ * ============================================================
+ * BÚSQUEDA Y FILTROS
+ * ============================================================
+ */
+
+.opportunities-page__toolbar {
+  display: grid;
+
+  grid-template-columns:
+    minmax(220px, 1fr)
+    minmax(160px, 220px)
+    minmax(160px, 220px);
+
+  align-items: end;
+
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+/* Cada grupo contiene una etiqueta y su control. */
+.opportunities-page__field {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: var(--space-2);
+}
+
+.opportunities-page__field label {
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Estilo compartido de los controles del buscador. */
+.opportunities-page__field input,
+.opportunities-page__field select {
+  width: 100%;
+  height: var(--control-height);
+
+  padding: 0 var(--space-3);
+
+  color: var(--color-text);
+  background: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+
+  font-size: var(--font-size-sm);
+}
+
+.opportunities-page__field input:focus,
+.opportunities-page__field select:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary-soft);
+  outline-offset: 1px;
+}
+
+/* Contenedor para situar el icono dentro del buscador. */
+.opportunities-page__search-wrapper {
+  position: relative;
+}
+
+.opportunities-page__search-wrapper input {
+  padding-left: 40px;
+}
+
+.opportunities-page__search-icon {
+  position: absolute;
+
+  top: 50%;
+  left: var(--space-3);
+
+  transform: translateY(-50%);
+
+  color: var(--color-text-muted);
+
+  pointer-events: none;
+}
+
+/**
+ * ============================================================
+ * CONTADOR DE RESULTADOS
+ * ============================================================
+ */
+
+.opportunities-page__results {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.opportunities-page__results p {
+  margin: 0;
+
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/**
+ * ============================================================
+ * TABLA DE OPORTUNIDADES
+ * ============================================================
+ */
+
+.opportunities-table-container {
+  min-width: 0;
+
+  background: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  overflow: hidden;
+}
+
+/* Permite desplazarse horizontalmente si la tabla no cabe. */
+.opportunities-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.opportunities-table {
+  width: 100%;
+  min-width: 900px;
+
+  border-collapse: collapse;
+
+  text-align: left;
+}
+
+/* Cabeceras de las columnas. */
+.opportunities-table th {
+  padding: var(--space-4);
+
+  color: var(--color-text-secondary);
+  background: var(--color-surface-secondary);
+
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+
+  white-space: nowrap;
+}
+
+/* Filas de datos. */
+.opportunities-table td {
+  padding: var(--space-4);
+
+  color: var(--color-text);
+
+  font-size: var(--font-size-sm);
+  vertical-align: middle;
+
+  border-top: 1px solid var(--color-border);
+}
+
+/* Resaltamos suavemente la fila bajo el puntero. */
+.opportunities-table tbody tr:hover {
+  background: var(--color-surface-hover);
+}
+
+/* Título y descripción en disposición vertical. */
+.opportunities-table__main-cell {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--space-1);
+}
+
+/* Enlaces a detalle y cliente. */
+.opportunities-table__title,
+.opportunities-table__customer {
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.opportunities-table__title:hover,
+.opportunities-table__customer:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+/* Información secundaria. */
+.opportunities-table__description,
+.opportunities-table__muted,
+.opportunities-table__score {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.opportunities-table__priority {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+
+  gap: var(--space-1);
+}
+
+/* Los importes deben mantener la misma alineación visual. */
+.opportunities-table__amount {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Enlace de acción situado en la última columna. */
+.opportunities-table__action a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+
+  color: var(--color-text-secondary);
+
+  border-radius: var(--radius-sm);
+}
+
+.opportunities-table__action a:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+/* Mantiene el caption accesible sin ocupar espacio visual. */
+.opportunities-table__caption {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+  padding: 0;
+
+  overflow: hidden;
+  clip-path: inset(50%);
+
+  white-space: nowrap;
+}
+
+/**
+ * ============================================================
+ * BADGES DE ESTADO Y PRIORIDAD
+ * ============================================================
+ *
+ * Los badges comparten tamaño y estructura.
+ * Solo cambian sus colores según su significado.
+ */
+
+.opportunities-badge {
+  display: inline-flex;
+  align-items: center;
+
+  padding: var(--space-1) var(--space-3);
+
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+
+  white-space: nowrap;
+
+  border-radius: var(--radius-full);
+}
+
+/* Estados iniciales y de contacto. */
+.opportunities-badge--status-NEW,
+.opportunities-badge--status-CONTACTED,
+.opportunities-badge--status-PROPOSAL_SENT {
+  color: var(--color-info);
+  background: var(--color-info-soft);
+}
+
+/* Negociación en curso. */
+.opportunities-badge--status-NEGOTIATION {
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+}
+
+/* Oportunidad ganada. */
+.opportunities-badge--status-WON {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+}
+
+/* Oportunidad perdida. */
+.opportunities-badge--status-LOST {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+/* Prioridad baja. */
+.opportunities-badge--priority-LOW {
+  color: var(--color-text-secondary);
+  background: var(--color-surface-secondary);
+}
+
+/* Prioridad media. */
+.opportunities-badge--priority-MEDIUM {
+  color: var(--color-info);
+  background: var(--color-info-soft);
+}
+
+/* Prioridad alta. */
+.opportunities-badge--priority-HIGH {
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+}
+
+/* Prioridad urgente. */
+.opportunities-badge--priority-URGENT {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+/**
+ * ============================================================
+ * ESTADO VACÍO
+ * ============================================================
+ */
+
+.opportunities-empty {
+  padding: var(--space-8);
+
+  text-align: center;
+
+  background: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.opportunities-empty h2 {
+  margin: 0 0 var(--space-2);
+
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+}
+
+.opportunities-empty p {
+  margin: 0;
+
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/**
+ * ============================================================
+ * RESPONSIVE
+ * ============================================================
+ */
+
+@media (max-width: 1000px) {
+  .opportunities-page__toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* El buscador ocupa toda la primera fila. */
+  .opportunities-page__field--search {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 639px) {
+  .opportunities-page__summary {
+    grid-template-columns: 1fr;
+  }
+
+  .opportunities-page__toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .opportunities-page__field--search {
+    grid-column: auto;
+  }
+
+  .opportunities-page__results {
+    flex-wrap: wrap;
+  }
+}
+
+
+/**
+ * ============================================================
+ * PRIORIDAD PENDIENTE
+ * ============================================================
+ *
+ * Se utiliza en oportunidades nuevas que todavía
+ * no han pasado por las reglas de prioridad del backend.
+ */
+.opportunities-badge--priority-pending {
+  color: var(--color-text-secondary);
+  background: var(--color-surface-secondary);
+}
+
+/**
+ * CONFIRMACIÓN DE CREACIÓN
+ *
+ * Indica que la oportunidad se ha creado solamente
+ * en el estado temporal del frontend.
+ */
+.opportunities-page__feedback {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+
+  color: var(--color-success);
+  background: var(--color-success-soft);
+
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+

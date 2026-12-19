@@ -1,0 +1,309 @@
+
+/**
+ * ============================================================
+ * OPPORTUNITY DETAIL
+ * ============================================================
+ *
+ * Estilos de la ficha individual de oportunidades.
+ *
+ * Utilizamos los tokens semánticos del Design System
+ * para mantener compatibilidad con modo claro y oscuro.
+ */
+
+.opportunity-detail {
+  min-width: 0;
+}
+
+/* Navegación para volver al listado. */
+.opportunity-detail__back-link {
+  display: inline-flex;
+  align-items: center;
+
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.opportunity-detail__back-link:hover {
+  color: var(--color-primary);
+}
+
+/**
+ * ============================================================
+ * MENSAJES
+ * ============================================================
+ */
+
+.opportunity-detail__notice,
+.opportunity-detail__feedback,
+.opportunity-detail__error {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+/* Aviso sobre un cliente archivado o inexistente. */
+.opportunity-detail__notice {
+  color: var(--color-text-secondary);
+  background: var(--color-surface-secondary);
+}
+
+/* Resultado satisfactorio de una operación. */
+.opportunity-detail__feedback {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+}
+
+/* Error al modificar la oportunidad. */
+.opportunity-detail__error {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+/**
+ * ============================================================
+ * DISTRIBUCIÓN PRINCIPAL
+ * ============================================================
+ *
+ * Dos columnas en escritorio.
+ * Una columna en pantallas estrechas.
+ */
+.opportunity-detail__grid {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 3fr)
+    minmax(280px, 2fr);
+
+  gap: var(--space-6);
+}
+
+/* Tarjetas principales. */
+.opportunity-detail__card {
+  min-width: 0;
+
+  padding: var(--space-6);
+
+  color: var(--color-text);
+  background: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  box-shadow: var(--shadow-sm);
+}
+
+/* Títulos de las tarjetas. */
+.opportunity-detail__card h2 {
+  margin: 0;
+
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+/* Cabecera con título e icono. */
+.opportunity-detail__card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: var(--space-3);
+
+  color: var(--color-text-secondary);
+}
+
+/**
+ * ============================================================
+ * INFORMACIÓN COMERCIAL
+ * ============================================================
+ */
+
+.opportunity-detail__info-list {
+  display: grid;
+
+  gap: var(--space-5);
+  margin: var(--space-6) 0 0;
+}
+
+/* Etiqueta de cada dato. */
+.opportunity-detail__info-list dt {
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+/* Valor asociado a cada etiqueta. */
+.opportunity-detail__info-list dd {
+  margin: var(--space-1) 0 0;
+
+  color: var(--color-text);
+
+  font-size: var(--font-size-base);
+  font-weight: 500;
+
+  overflow-wrap: anywhere;
+}
+
+/* Enlace al cliente relacionado. */
+.opportunity-detail__info-list a {
+  color: var(--color-primary);
+}
+
+.opportunity-detail__info-list a:hover {
+  text-decoration: underline;
+}
+
+/* Conserva saltos de línea de la descripción. */
+.opportunity-detail__description {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+/**
+ * ============================================================
+ * ESTADO COMERCIAL
+ * ============================================================
+ */
+
+/* Badge del estado actual. */
+.opportunity-detail__current-status {
+  margin-top: var(--space-5);
+}
+
+/* Grupo de etiqueta y selector de estado. */
+.opportunity-detail__status-control {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.opportunity-detail__status-control label {
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+/* Selector de estado comercial. */
+.opportunity-detail__status-control select {
+  width: 100%;
+  min-height: var(--control-height);
+
+  padding: 0 var(--space-3);
+
+  color: var(--color-text);
+  background: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+.opportunity-detail__status-control select:focus-visible {
+  border-color: var(--color-primary);
+
+  outline: 2px solid var(--color-primary-soft);
+  outline-offset: 1px;
+}
+
+.opportunity-detail__status-control select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/**
+ * ============================================================
+ * PRIORIDAD
+ * ============================================================
+ */
+
+.opportunity-detail__priority-section {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+
+  border-top: 1px solid var(--color-border);
+}
+
+.opportunity-detail__priority-section h3 {
+  margin: 0 0 var(--space-3);
+
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.opportunity-detail__priority-section p {
+  margin: var(--space-3) 0 0;
+
+  color: var(--color-text-muted);
+
+  font-size: var(--font-size-xs);
+}
+
+/**
+ * ============================================================
+ * RESUMEN DEL ESTADO
+ * ============================================================
+ */
+
+.opportunity-detail__summary {
+  margin-top: var(--space-6);
+  padding: var(--space-5);
+
+  background: var(--color-surface-secondary);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.opportunity-detail__summary strong {
+  color: var(--color-text);
+
+  font-size: var(--font-size-sm);
+}
+
+.opportunity-detail__summary p {
+  margin: var(--space-2) 0 0;
+
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+/**
+ * ============================================================
+ * RESPONSIVE
+ * ============================================================
+ */
+
+@media (max-width: 899px) {
+  .opportunity-detail__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 639px) {
+  .opportunity-detail__card {
+    padding: var(--space-4);
+  }
+
+  .opportunity-detail__summary {
+    padding: var(--space-4);
+  }
+}

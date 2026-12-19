@@ -3,7 +3,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { ThemeProvider } from './app/providers/theme/ThemeProvider';
+
 import { CustomersProvider } from './features/customers/state/CustomersProvider';
+import { OpportunitiesProvider } from './features/opportunities/state/OpportunitiesProvider';
 
 import App from './App';
 
@@ -11,32 +13,34 @@ import './index.css';
 
 /**
  * ============================================================
- * PUNTO DE ENTRADA DE REACT
+ * PUNTO DE ENTRADA DE LA APLICACIÓN
  * ============================================================
  *
- * Aquí configuramos los proveedores globales.
+ * Configuramos los proveedores compartidos.
  *
- * ThemeProvider:
- * - Gestiona modo claro, oscuro y sistema.
+ * 1. ThemeProvider:
+ *    Preferencias y apariencia visual.
  *
- * CustomersProvider:
- * - Comparte temporalmente los clientes entre pantallas.
+ * 2. CustomersProvider:
+ *    Estado temporal de los clientes.
  *
- * App:
- * - Contiene React Router y el resto de la aplicación.
+ * 3. OpportunitiesProvider:
+ *    Estado temporal de las oportunidades.
  *
- * El orden es importante: los componentes que necesiten
- * utilizar un contexto deben estar DENTRO de su proveedor.
+ * OpportunitiesProvider está DENTRO de CustomersProvider
+ * porque necesita utilizar useCustomers() para comprobar
+ * los clientes y registrar sus nuevas oportunidades.
  *
- * En la Fase 6 revisaremos CustomersProvider para integrar
- * correctamente sesión, organizaciones y datos del servidor.
+ * Ninguno de estos estados se guarda todavía en PostgreSQL.
  */
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>
       <CustomersProvider>
-        <App />
+        <OpportunitiesProvider>
+          <App />
+        </OpportunitiesProvider>
       </CustomersProvider>
     </ThemeProvider>
-  </StrictMode>
+  </StrictMode>,
 );
