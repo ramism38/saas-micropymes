@@ -85,3 +85,46 @@ test('aislamiento, administración de miembros y cambio de organización', async
   expect((await other.request.get(path)).status()).toBe(404);
   await other.close();
 });
+
+test('ciclo comercial real con presupuesto, seguimiento, prioridad e historial', async ({ page }) => {
+  await register(page, 'Ciclo comercial');
+  const id = await page.getByLabel('Organización activa').inputValue();
+  const base = '/api/v1/organizations/' + id;
+  await page.request.get('/api/v1/auth/csrf');
+  const cookie = (await page.context().cookies()).find(c => c.name === 'XSRF-TOKEN');
+  async function request(path, method = 'GET', data) {
+    const response = await page.request.fetch(base + path, {
+      method, data, headers: { 'X-XSRF-TOKEN': cookie.value },
+    });
+    expect(response.ok(), method + ' ' + path + ' · ' + response.status()).toBeTruthy();
+    if (response.status() !== 204) return response.json();
+  }
+
+  const customer = await request('/customers', 'POST', { name: 'Cliente de integración' });
+  const opportunity = await request('/opportunities', 'POST', {
+    title: 'Contrato anual', customerId: customer.id, estimatedValue: 200, currency: 'EUR',
+  });
+  const item = '/opportunities/' + opportunity.id;
+  const task = await request(item + '/follow-ups', 'POST', {
+    scheduledAt: new Date(Date.now() - 60000).toISOString(), type: 'CALL',
+  });
+  expect(task.overdue).toBe(true);
+  expect((await request('/customers?size=100')).items[0].id).toBe(customer.id);
+  expect((await request('/opportunities?size=100')).items[0].id).toBe(opportunity.id);
+  expect((await request('/dashboard/today')).summary.overdueFollowUps).toBe(1);
+  expect((await request('/opportunity-priorities'))[0].opportunityId).toBe(opportunity.id);
+  await request(item + '/activities', 'POST', { type: 'NOTE', description: 'Interés' });
+  const quote = await request(item + '/quotes', 'POST', { currency: 'EUR', amount: 150 });
+  await request('/quotes/' + quote.id + '/send', 'POST');
+  await request('/quotes/' + quote.id + '/accept', 'POST');
+  expect((await request(item)).status).toBe('WON');
+  expect((await request('/follow-ups')).items[0].status).toBe('CANCELLED');
+  expect((await request(item + '/activities')).map(a => a.type)).toEqual(
+    expect.arrayContaining(['NOTE', 'QUOTE_SENT', 'STATUS_CHANGE']));
+  expect((await request('/dashboard/today')).summary.openOpportunities).toBe(0);
+  await request(item + '/archive', 'POST');
+  await request('/customers/' + customer.id + '/archive', 'POST');
+  expect((await request('/customers?archived=true')).items[0].id).toBe(customer.id);
+  await request('/customers/' + customer.id + '/restore', 'POST');
+  await request(item + '/restore', 'POST');
+});

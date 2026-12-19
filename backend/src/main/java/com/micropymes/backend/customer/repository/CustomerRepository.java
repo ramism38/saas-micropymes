@@ -27,12 +27,12 @@ public interface CustomerRepository
                     (:archived = true AND c.archivedAt IS NOT NULL)
                   )
               AND (
-                    :q IS NULL
-                    OR LOWER(c.name) LIKE LOWER(CONCAT('%', :q, '%'))
+                    CAST(:q AS string) IS NULL
+                    OR LOWER(c.name) LIKE LOWER(CONCAT('%', CAST(:q AS string), '%'))
                     OR LOWER(COALESCE(c.companyName, ''))
-                        LIKE LOWER(CONCAT('%', :q, '%'))
+                        LIKE LOWER(CONCAT('%', CAST(:q AS string), '%'))
                     OR LOWER(COALESCE(c.email, ''))
-                        LIKE LOWER(CONCAT('%', :q, '%'))
+                        LIKE LOWER(CONCAT('%', CAST(:q AS string), '%'))
                   )
             """)
     Page<Customer> search(
